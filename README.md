@@ -2,6 +2,10 @@
 
 今晚的招牌菜是你。七号桌刚点了五道菜，厨房里就有五位客人准备开溜。
 
+**[打开游戏](https://ogen35.github.io/kitchen-escape/)**　·　[下载 Windows x64 离线版](https://github.com/ogen35/kitchen-escape/releases/download/v1.2.0/KitchenEscape-Windows-x64.zip)　·　[下载单文件网页版](https://github.com/ogen35/kitchen-escape/releases/download/v1.2.0/KitchenEscape.html)
+
+用电脑浏览器打开即可游玩，无需登录。按 A / D 选菜，空格开始，P 暂停查看操作。Windows 版请先完整解压，再运行 `KitchenEscape.exe`。
+
 ![一条金背红尾的鲈鱼从盘子里跳起](share.jpg)
 
 ## 1.2.0 · 五份夜宵
