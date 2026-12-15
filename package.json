@@ -1,0 +1,45 @@
+{
+  "name": "kitchen-escape",
+  "version": "1.0.0",
+  "description": "今晚的招牌菜是你。",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/build.mjs",
+    "qa": "node tests/play.mjs",
+    "build:web": "node tools/build.mjs --web",
+    "verify": "node tools/verify.mjs",
+    "package:win": "npm run build && node tools/package.mjs",
+    "test:release": "node tests/desktop.mjs && node tests/release.mjs && node tests/steam.mjs",
+    "test:live": "node tests/live.mjs",
+    "test:media": "node tests/media.mjs",
+    "artwork": "node tools/icon.mjs && node tools/artwork.mjs && node tools/capture.mjs",
+    "trailer": "node tools/trailer.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ogen35/kitchen-escape.git"
+  },
+  "keywords": [],
+  "author": "ogen35",
+  "license": "UNLICENSED",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/ogen35/kitchen-escape/issues"
+  },
+  "homepage": "https://github.com/ogen35/kitchen-escape#readme",
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "@electron/asar": "4.3.4",
+    "electron": "45.7.0",
+    "esbuild": "0.28.2",
+    "pe-library": "2.0.3",
+    "playwright-core": "1.66.0",
+    "resedit": "3.1.1"
+  },
+  "private": true,
+  "productName": "今日沽清 · 后厨大逃亡"
+}

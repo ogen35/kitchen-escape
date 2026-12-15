@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日沽清 · SteamPipe 配置</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0e3439;color:#fff4d6;margin:0 auto;padding:4vh 4vw;max-width:1260px;font:16px/1.75 "Microsoft YaHei",sans-serif}
+header,footer{display:flex;justify-content:space-between;align-items:center;padding:12px 0;gap:1em;flex-wrap:wrap}
+header{border-bottom:1px solid #ffffff56}header b{font:900 29px SimSun,serif;letter-spacing:.08em}
+main{display:grid;gap:28px;grid-template-columns:1.03fr 1fr;margin-top:34px}
+section{padding:32px}
+.paper{background:#fff7e4;color:#183a39;box-shadow:0 20px 42px #031d2588;outline:1px solid #ab936861;outline-offset:-10px}
+h1{font:900 32px SimSun,serif;margin:.3em 0 0}
+h2{font-size:1.05em;letter-spacing:.1em;color:#fac176}
+p{font-size:14px}
+label{display:block;font-weight:bold;margin:.8em 0 .2em}
+input,select{display:block;font:inherit;width:100%;background:#fffcf7;padding:9px;border:1px solid #aa9d70;color:#123736}
+button{background:#b9351c;color:#fffcf3;font:bold 16px "Microsoft YaHei";border:none;padding:16px 24px;width:100%;cursor:pointer}
+button:disabled{background:#837b6b;cursor:default}
+button:enabled:hover{background:#d04622}
+aside{min-width:0}
+pre{background:#06272b;padding:20px;color:#c9eee2;min-height:342px;line-height:1.72;overflow:auto;font:14px/1.68 Consolas,monospace}
+#status{color:#9b381e;min-height:24px}
+code{color:#ffcf83;font-weight:bold}
+a{color:#bde4d7}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+</style>
+<header><b>今日沽清 · 后厨大逃亡</b><span>金海大酒店　/　Windows x64</span></header>
+<main>
+<section class="paper">
+<h1>SteamPipe 配置</h1>
+<p>从 Steamworks 后台复制游戏编号和 Windows 内容包编号。这个工具只在本机生成 VDF 文件，无需登录。</p>
+<label for="app">游戏 AppID</label>
+<input id="app" inputmode="numeric" autocomplete="off" placeholder="填写这款游戏的 AppID">
+<label for="depot">Windows DepotID</label>
+<input id="depot" inputmode="numeric" autocomplete="off" placeholder="在 SteamPipe 的 Depot 列表中查找">
+<label for="mode">构建方式</label>
+<select id="mode"><option value="preview">预演，检查文件清单</option><option value="upload">上传构建，留在后台待测试</option></select>
+<p role="status" id="status"></p>
+<button id="save" disabled>下载配置</button>
+</section>
+<aside>
+<h2>生成预览</h2>
+<pre id="vdf">填写两个编号后显示完整配置。</pre>
+<h2>文件位置与启动选项</h2>
+<p>让 <code>Steamworks</code> 和 <code>KitchenEscape</code> 两个目录并排放置。下载完成后把 VDF 移入 <code>Steamworks</code>。游戏启动路径为 <code>KitchenEscape.exe</code>，系统选择 Windows 64 位。</p>
+<p>预演生成的清单确认无误后再生成上传配置。两种配置都没有设置自动发布分支。请通过 Steamworks SDK 的 SteamCMD 运行已选配置。</p>
+</aside>
+</main>
+<footer><span>离线生成　·　不收集账号、密码或密钥</span><a rel="noreferrer" href="https://partner.steamgames.com/doc/sdk/uploading?l=schinese">查看 SteamPipe 文档 ↗</a></footer>
+<script>
+const el=id=>document.getElementById(id)
+function update(){
+ const app=el('app').value.trim(),depot=el('depot').value.trim()
+ const valid=n=>/^[1-9][0-9]{0,9}$/.test(n)&&Number(n)<=4294967295
+ const preview=el('mode').value==='preview'
+ const msg=!valid(app)||!valid(depot)?'请填写两个有效的正整数编号。':app===depot?'AppID 与 DepotID 需要分别填写。':app==='480'?'请填写你自己的 AppID。':''
+ el('status').textContent=msg||(preview?'使用预演模式，SteamCMD 只核对待打包文件。':'运行此配置会向 Steam 上传游戏文件。')
+ el('save').disabled=!!msg
+ const filename='app_build_'+app+(preview?'_preview':'_upload')+'.vdf'
+ el('save').textContent=msg?'下载配置':'下载 '+filename
+ const code=[
+ '"AppBuild"','{','    "AppID" "'+app+'"','    "Desc" "Kitchen Escape Win64 1.0.0"',
+ '    "ContentRoot" "..\\KitchenEscape\\"','    "BuildOutput" "..\\SteamBuildOutput\\"',
+ ...(preview?['    "Preview" "1"']:[]),
+ '    "Depots"','    {','        "'+depot+'"','        {','            "FileMapping"','            {',
+ '                "LocalPath" "*"','                "DepotPath" "."','                "Recursive" "1"',
+ '            }','        }','    }','}',''].join('\r\n')
+ el('vdf').textContent=msg?'填写两个编号后显示完整配置。':code
+ el('save').onclick=()=>{
+  if(msg)return
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([code],{type:'text/plain;charset=utf-8'}))
+  link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)
+ }
+}
+document.addEventListener('input',update);update()
+</script>
+</html>

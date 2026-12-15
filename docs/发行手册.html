@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; script-src 'none'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日沽清 · 后厨大逃亡　|　发行手册</title>
+<link rel="icon" href="Steamworks/Icons/kitchen.png">
+<style>
+*{box-sizing:border-box}
+:root{--night:#0b3337;--deep:#092a2d;--cream:#fff4d7;--red:#b33921;--sand:#ffcf79;--ink:#13393a}
+html{background:var(--deep);color:var(--cream);font:16px/1.77 "Microsoft YaHei","PingFang SC",sans-serif}
+body{margin:auto;max-width:1250px;padding:0 clamp(14px,4vw,60px) 56px}
+h1,h2,h3,.logo,.price{font-family:STSong,"Songti SC",SimSun,serif;font-weight:800;margin:0;line-height:1.35}
+h1{font-size:clamp(2.1rem,4.1vw,3.52rem);letter-spacing:.04em}h2{font-size:clamp(1.65rem,3vw,2.38rem);letter-spacing:.04em}
+h3{font-size:1.32em}p{margin:.45em 0 .81em}
+a{color:var(--sand);text-decoration:none;border-bottom:1px solid #d39b5096}a:hover{color:#fff6db;border-color:currentColor}
+a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid #fb8849;outline-offset:5px}
+header,nav,.ctas,.space,.bar,footer{display:flex;align-items:center;gap:1.28em;flex-wrap:wrap}
+header,.space,.bar,footer{justify-content:space-between}header{padding:1.25em 0;border-bottom:1px solid #f2be6d52}
+.logo{display:inline-flex;gap:.6em;align-items:center;letter-spacing:.19em;font-size:1.22em}.logo img{width:39px;height:39px;border-radius:6px}nav a{font-size:.92em}
+.open{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,4vw,62px);align-items:center;padding:2.85em 0}
+.open img{width:100%;height:auto;display:block;box-shadow:0 12px 28px #00191d6e}
+.eyebrow,small,.minor{font-size:.866em;letter-spacing:.07em}.eyebrow{color:#f4c985;margin-bottom:1em;font-weight:700}
+.ctas{gap:.9em;margin-top:1.4em}.btn{background:#c44124;color:#fff6df;padding:.71em 1.23em;display:inline-block;font-weight:bold;border-radius:3px;border:none;box-shadow:0 3px #7b2416}
+.btn:hover{background:#e15129}
+.minor{color:#bfdbce;margin:.92em 0 0;letter-spacing:0}
+.sheet{padding:clamp(1.4rem,4.2vw,3.5rem);background:#fff5dd;color:var(--ink);position:relative;box-shadow:0 .85em 1.95em #001a1d5e}
+.sheet:before{content:"";position:absolute;inset:10px;border:1px solid #b7a77b8f;pointer-events:none}
+.sheet .bar{padding-bottom:1.3rem;border-bottom:2px solid currentColor}
+.stamp{font-weight:800;color:var(--red);border:2px solid currentColor;padding:.21em .72em;transform:rotate(-5deg);font-size:1.08em}
+.dish{display:grid;grid-template-columns:200px 1fr 7rem;gap:1.65rem;align-items:center;padding:1.22em 0;border-bottom:1px dashed #b4a578}
+.dish img,.gallery img{display:block;width:100%}.dish p{margin:6px 0 0;font-size:.962rem}
+.dish a,.gallery a{border:0;display:block;overflow:hidden}.dish a:hover img,.gallery a:hover img{filter:brightness(1.11)}
+.price{font-size:1.27em;text-align:right;color:var(--red)}.price small{display:block;font:13px/2 "Microsoft YaHei",sans-serif;letter-spacing:0;color:#7f522c}
+.dish h3 span{color:#ab3421;margin-right:.58em}
+details{margin-top:1.1rem}summary{cursor:pointer;font-weight:bold}summary::marker{color:#cf582c}
+kbd,code{font-family:Consolas,"Microsoft YaHei",sans-serif}kbd{display:inline-block;border-radius:3px;border:1px solid #999170;box-shadow:0 1px #938b67;padding:0 .45em;background:#fffcf2;margin:0 .1em;line-height:1.5}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:.6em 1.8em;margin:1.3em 0}
+.unit{margin-top:3.9rem;scroll-margin-top:14px}
+.space,.bar{margin-bottom:1em}.space p{color:#bad7cb;margin:0;font-size:.88em}
+video{display:block;background:#071c1e;width:100%;max-height:78vh;aspect-ratio:16/9;object-fit:contain}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.72em;margin-top:1.45em}
+.gallery img{aspect-ratio:16/9;object-fit:cover}
+.files{display:grid;grid-template-columns:repeat(2,1fr);gap:1.45em}
+.card{background:#103d40;padding:clamp(18px,3.3vw,38px);border-top:3px solid #e4bd69}
+.card h3{font-size:1.62rem}.card p{color:#d2e3d7}
+.card .ctas{margin-top:1rem;gap:1.2em}
+.card small{color:#ffcb88}.mark{color:#ffdd97}
+.note{color:#cde2d5;margin-top:1.55em}.note a{white-space:nowrap}
+footer{font-size:.91rem;margin-top:2.7em;padding-top:1.4em;border-top:1px solid #f2be6d52;color:#c2dfd2}
+@media(max-width:920px){.open{grid-template-columns:1fr;gap:1.6em}.open img{max-width:630px}.dish{grid-template-columns:164px 1fr 6.3rem;gap:1em}.gallery{grid-template-columns:repeat(3,1fr)}.files,.keys{grid-template-columns:1fr}}
+@media(max-width:670px){html{font-size:15px}header{gap:.85em}nav{gap:.9em}.dish{grid-template-columns:minmax(0,1fr) auto}.dish a{grid-column:span 2}.price{align-self:start;font-size:1em}.price small{font-size:.71em}.gallery{grid-template-columns:1fr 1fr}.stamp{display:none}.unit{margin-top:2.73em}.open{padding:1.68em 0}.sheet{padding:1.68em 1.47em}.sheet .bar{margin:0}video{max-height:none}}
+</style>
+</head>
+<body id="top">
+<header><div class="logo"><img alt="" src="Steamworks/Icons/kitchen.png">金海大酒店</div>
+<nav><a href="#menu">五道菜</a><a href="#gallery">实机画面</a><a href="#files">发行文件</a><a href="#checks">测试记录</a></nav></header>
+<main>
+<section class="open">
+<img alt="今日沽清 · 后厨大逃亡，一条金背红尾鲈鱼跃出盘子" src="Steamworks/Social.png" width="1200" height="630">
+<div><div class="eyebrow">晚市 01　/　1.0.0　·　Windows x64</div>
+<h1>今晚的招牌菜是你</h1>
+<p>五道菜，五种逃法。先把 Windows 压缩包完整解压，再运行文件夹里的 <code>KitchenEscape.exe</code>。这个目录也有已经解压的副本。</p>
+<div class="ctas"><a class="btn" href="KitchenEscape-Windows-x64.zip" download>下载 Windows 包</a><a href="KitchenEscape.html">直接试玩 ↗</a><a href="KitchenEscape/">打开游戏目录</a></div>
+<p class="minor">单人　·　简体中文　·　支持离线　·　浏览器和 Windows 版分别保存进度</p></div>
+</section>
+<section class="sheet" id="menu"><div class="bar"><h2>七号桌　晚市菜单</h2><span class="stamp">五道齐备</span></div>
+<div class="dish"><a href="Steamworks/Screenshots/01-Board.png"><img src="Steamworks/Screenshots/01-Board.png" alt="鲈鱼蓄力跳下案板"></a><div><h3><span>壹</span>清蒸鲈鱼</h3><p>听到打票声先别动。等师傅转身，按住空格，轻按 A / D 看落点，松开空格跳。被抓后连按空格挣脱。水洼能补湿，地沟的黄箭头是出口。</p></div><div class="price">26 秒<small>全程没被抓</small></div></div>
+<div class="dish"><a href="Steamworks/Screenshots/05-Wok.png"><img src="Steamworks/Screenshots/05-Wok.png" alt="白灼虾腾空借颠锅出逃"></a><div><h3><span>贰</span>白灼虾</h3><p>颠锅腾空时松开空格，按 W 向前爬。油管上点按亮起的纠偏键，按住只算一次。铜管上加热到 80° 弹向喷淋头，最后搭上送餐车。</p></div><div class="price">48 秒<small>正中颠锅节拍</small></div></div>
+<div class="dish"><a href="Steamworks/Screenshots/07-Moon.png"><img src="Steamworks/Screenshots/07-Moon.png" alt="白切鸡穿过月亮前的蒸汽"></a><div><h3><span>叁</span>白切鸡</h3><p>按 D 助跑，踩着蒸笼边缘起跳，长按空格展开翅膀。借白汽往上飞，笼盖落下前先看红圈。</p></div><div class="price">36 秒<small>收齐三张金单</small></div></div>
+<div class="dish"><a href="Steamworks/Screenshots/10-Harbour.png"><img src="Steamworks/Screenshots/10-Harbour.png" alt="码头冷库的冰面、地秤和货箱"></a><div><h3><span>肆</span>避风塘炒蟹</h3><p>用方向键把木箱推到地秤上，走上方闸门。冰面会让箱子一直滑。Z 撤回，H 提示下一步，退格键只重置当前区域。</p></div><div class="price">90 秒<small>收齐三张金单</small></div></div>
+<div class="dish"><a href="Steamworks/Screenshots/12-AtDusk.png"><img src="Steamworks/Screenshots/12-AtDusk.png" alt="乳猪驾驶餐车从宴会厅冲向码头"></a><div><h3><span>伍</span>金牌乳猪</h3><p>A / D 点按换道，空格跳横杆，S 俯身过布帘。W 加速，连吃八枚铜钱可抵挡一次碰撞。</p></div><div class="price">68 秒<small>收齐三张金单</small></div></div>
+<details open><summary>键盘和手柄</summary>
+<div class="keys"><span><kbd>A</kbd> <kbd>D</kbd> 选菜　<kbd>空格</kbd> 开始或确认</span><span><kbd>P</kbd> 暂停或继续　<kbd>Esc</kbd> 暂停或返回</span><span><kbd>R</kbd> 整关重开　<kbd>退格</kbd> 回到检查点</span><span><kbd>Q</kbd> 设置　<kbd>F11</kbd> 全屏</span><span><kbd>M</kbd> 静音　<kbd>N</kbd> 配乐</span><span><kbd>G</kbd> 合影　<kbd>T</kbd> 连台挑战</span></div>
+<p>标准映射手柄可用左摇杆或十字键移动，A 确认，B 返回，Start 暂停，RB 设置，LB 回检查点，View 重开。冷库里 X 撤回，Y 提示。接管后画面会切换按键提示。</p>
+</details>
+<details><summary>星级、舒缓模式和存档</summary><p>右侧时间是挑战目标，超过后仍能继续玩。每关有出逃、专属挑战、限时三颗星，可以分次补齐。通关五关后可查看码头合影，或参加连续计时的连台挑战。连台重开会累计用时。</p>
+<p>按 Q 可开启舒缓模式，减慢节奏，自动纠偏和滑翔，按住空格也能挣脱。使用过舒缓模式的一局仍能拿出逃星和专属挑战星，限时星和最快纪录保留原值。</p>
+<p>通关记录、星级、最快用时和设置存在当前设备。检查点只在本次挑战里有效。隐私窗口、切换浏览器、移动 HTML 文件或清理存储可能使浏览器进度不可用。</p></details>
+<details><summary>打不开、画面慢或失去焦点</summary><p>请用 Windows x64 电脑，先完整解压，保留 DLL、resources 和 locales。若启动失败，可用支持 WebGL 的桌面版 Chrome 或 Edge 打开同目录的 KitchenEscape.html。若帧率偏低，按 Q 将画面精度调到流畅。镜头运动让你不适时开启减少晃动。</p><p>切出窗口、断开正在使用的手柄或发生显卡上下文中断会暂停游戏。恢复后按 P 继续。系统若不允许本地读取，请先确认文件来源与校验值。</p></details>
+</section>
+<section class="unit" id="gallery">
+<div class="space"><h2>从后厨到海边</h2><p>五关实机录制　·　34 秒　·　1080p / 60 帧</p></div>
+<video controls playsinline preload="metadata" poster="Steamworks/TrailerPreview.jpg" src="Steamworks/Gameplay.mp4" aria-label="五关玩法宣传片">请用本地播放器打开 Gameplay.mp4。</video>
+<div class="gallery">
+<a href="Steamworks/Screenshots/02-Chase.png"><img src="Steamworks/Screenshots/02-Chase.png" width="1920" height="1080" style="height:auto" alt="躲进桌底，师傅伸手扑空"></a>
+<a href="Steamworks/Screenshots/03-Caught.png"><img src="Steamworks/Screenshots/03-Caught.png" width="1920" height="1080" style="height:auto" alt="在师傅手里扭身挣脱"></a>
+<a href="Steamworks/Screenshots/04-Pour.png"><img src="Steamworks/Screenshots/04-Pour.png" width="1920" height="1080" style="height:auto" alt="落入热锅前的白灼虾"></a>
+<a href="Steamworks/Screenshots/06-Pipeline.png"><img src="Steamworks/Screenshots/06-Pipeline.png" width="1920" height="1080" style="height:auto" alt="小心爬过厨房上方的油管"></a>
+<a href="Steamworks/Screenshots/08-Steam.png"><img src="Steamworks/Screenshots/08-Steam.png" width="1920" height="1080" style="height:auto" alt="在蒸笼之间借风滑翔"></a>
+<a href="Steamworks/Screenshots/09-Ice.png"><img src="Steamworks/Screenshots/09-Ice.png" width="1920" height="1080" style="height:auto" alt="给冰面上的箱子找好落点"></a>
+<a href="Steamworks/Screenshots/11-Banquet.png"><img src="Steamworks/Screenshots/11-Banquet.png" width="1920" height="1080" style="height:auto" alt="宴会厅里的飞车挑战"></a>
+<a href="Steamworks/Screenshots/13-Wharf.png"><img src="Steamworks/Screenshots/13-Wharf.png" width="1920" height="1080" style="height:auto" alt="冲过海边的最后一段路"></a>
+</div>
+<p class="minor">点开图片查看原始尺寸。视频如无法在此播放，可<a href="Steamworks/Gameplay.mp4" download>下载宣传片</a>后用本地播放器观看。</p>
+</section>
+<section class="unit" id="files">
+<div class="space"><h2>发行文件</h2><p>保留原目录结构，即可离线查看本页</p></div>
+<div class="files">
+<article class="card"><small>01　/　SteamPipe</small><h3>准备 Windows 构建</h3>
+<p>有了 AppID 和 Windows DepotID，先生成预演配置。把 VDF 放在 Steamworks 目录下，和生成器放在一起。配置里无需账号密码，工具不会自动上传或上线。</p>
+<div class="ctas"><a href="Steamworks/SteamConfig.html">生成配置 ↗</a><a href="Steamworks/SteamPipe说明.md">上传说明</a></div></article>
+<article class="card"><small>02　/　商店</small><h3>展示五种逃法</h3>
+<p>内含 13 张实机截图、宣传片、商店与库图、独立标志、应用图标和中文文案草稿。上传前请在后台预览各尺寸裁切，并核对内容调查。</p>
+<div class="ctas"><a href="Steamworks.zip" download>下载发行资料</a><a href="Steamworks/商店文案.md">查看文案</a><a href="Steamworks/Library/Hero.png">库主图</a></div></article>
+<article class="card"><small>03　/　制作</small><h3>保留可编辑版本</h3>
+<p>源码含构建脚本、素材生成工具和自动测试。解压后从 README.md 开始。原始建模文件可用 Blender 打开。需要完整 Git 历史时下载仓库备份。</p>
+<div class="ctas"><a href="KitchenEscape-Source.zip" download>源码</a><a href="KitchenEscape.bundle" download>仓库备份</a><a href="Atelier/Hotel.blend" download>Blender 源文件</a><a href="Atelier/atelier.png">造型稿</a></div></article>
+<article class="card"><small>04　/　试玩</small><h3>请第一次玩的朋友来试</h3>
+<p>先让玩家自己选菜，观察第一次犹豫和重试。结束后记录最想再玩的一关、卡住的位置和理由。可把多份记录导入同一页面汇总，数据留在本机。</p>
+<div class="ctas"><a href="Steamworks/试玩记录.html">填写或汇总试玩记录 ↗</a><a href="Atelier/AfterHours.png">通关合影　含剧透</a></div></article>
+</div>
+</section>
+<section class="unit" id="checks">
+<div class="space"><h2>这版测过什么</h2><p>构建 1.0.0　·　2026 年 12 月 15 日</p></div>
+<p>在 Windows 便携版和单文件版上分别自动回放五关，都取得 <b class="mark">15 / 15 星</b>，重新打开后可查看合影与连台挑战。另测了检查点、不同刷新率输入、断开手柄、显卡上下文恢复和反复重开。</p>
+<p class="note">本地候选构建尚未做代码签名，也未上传 Steam。自动测试无法评估第一次游玩的乐趣。实体手柄、低配置电脑、Steam 客户端安装升级与真人盲测仍需验证。</p>
+<div class="ctas"><a href="自检报告.md">自检报告</a><a href="SHA256SUMS.txt">文件校验值</a></div>
+</section>
+</main>
+<footer><span>金海大酒店　·　今日沽清，明日请早</span><a href="#top">回到页首 ↑</a></footer>
+</body>
+</html>

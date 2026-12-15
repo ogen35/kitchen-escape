@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七号桌 · 试玩记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d383b;color:#173533;font:16px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}
+body:before{content:"";display:block;position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(-25deg,transparent 0 80px,#0000000b 80px 92px);z-index:-1}
+main{width:min(950px,94vw);margin:3em auto}header,nav,footer,.row,.options{display:flex;gap:1em;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;color:#ffebbe;padding:0 2px 1.4em}header b{font:bold 1.5em SimSun,serif;letter-spacing:.08em}header span{margin-right:auto}
+nav{gap:.5em}article{padding:clamp(18px,4vw,55px);background:#fff5da;box-shadow:0 12px 22px #06242666;border-top:6px solid #dca346}
+h1,h2{font-family:STSong,SimSun,serif;letter-spacing:.07em}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.16;margin:0;color:#103d3e}
+h2{font-size:1.45rem;margin:0 0 .45em}p{margin:.38em 0 1em;color:#425756}section{border-top:1px dashed #a99772;padding:1.45em 0 .5em}
+label{display:block;font-weight:600}textarea,select,input,button{font:inherit}textarea,select{background:#fffdf1;border:1px solid #b9a980;border-radius:3px;color:inherit;padding:.6em .72em}
+textarea{width:100%;display:block;margin:.45em 0 1em;resize:vertical;min-height:5.8em}
+select{padding:.43em .68em;font-weight:400;max-width:100%}button,.upload{border:none;cursor:pointer;background:#b93922;color:white;font-weight:650;padding:.66em 1.1em;border-radius:4px}
+button:hover,.upload:hover{filter:brightness(1.14)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ef8a21;outline-offset:3px}
+nav button{color:#ffebbe;background:transparent}nav button[aria-pressed=true]{background:#ffe6a4;color:#103d3e}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin-bottom:1.4em}.fields select{display:block;margin-top:4px;width:100%}
+.row{justify-content:space-between;line-height:1.4;padding:.82em 0;border-bottom:1px dotted #cbb689}
+.row b{min-width:8.5em}.row b i{color:#ac3219;font-style:normal;margin-right:.8em}
+.options{gap:.7em;font-weight:normal}.options label{font-size:.894em;display:flex;gap:.35em;align-items:center;font-weight:500}
+small{color:#7a3d2e}footer{justify-content:space-between;padding-top:1.4em;color:#ffe4a3;font-size:.86rem}
+footer a{color:inherit}#note,#imported{font-weight:bold;color:#884022}
+table{border-collapse:collapse;text-align:left;width:100%}td,th{padding:.82em .5em;border-bottom:1px dashed #bcaf8b}th{background:#174646;color:ivory}
+blockquote{margin:1em 0;padding:1em;background:#f1e6c5;border-left:3px solid #b7391f;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:760px){body{font-size:14px}main{margin-top:1.4em}.fields{grid-template-columns:1fr}.options{width:100%}.row{gap:.6em}.options label{flex:1;display:block}.options select{margin:4px 0;width:100%}table{font-size:.82em}td,th{padding:.65em .3em}header{gap:.43em}}
+</style>
+</head>
+<body>
+<main>
+<header><b>今日沽清</b><span>七号桌　/　试玩记录</span><nav><button id="play" type="button" aria-pressed="true">玩家填写</button><button id="review" type="button" aria-pressed="false">本地汇总</button></nav></header>
+<article id="survey">
+<h1>今晚玩得怎么样？</h1>
+<p>按第一次玩的感受填写就好。没玩过的关卡可以留空。所有信息都留在本机，下载后由你决定是否分享。</p>
+<form id="answers">
+<div class="fields">
+<label>操作设备<select name="input"><option>键盘</option><option>手柄</option><option>两种都用</option></select></label>
+<label>难度选项<select name="mode"><option>标准</option><option>舒缓</option><option>中途切换</option><option>不记得</option></select></label>
+<label>游玩版本<select name="build"><option>Windows 离线版</option><option>单文件试玩版</option><option>其他</option></select></label>
+</div>
+<section><h2>给玩过的菜打个分</h2>
+<p>先选进度，再选感受。1 分表示看不懂、很不公平或不想再玩，5 分表示很清楚、很公平或很想再玩。</p>
+<div id="rooms"></div>
+</section>
+<section>
+<h2>哪一刻最有印象？</h2>
+<label>有没有哪一刻你想再试一次？当时发生了什么？
+<textarea name="repeat" maxlength="1600"></textarea></label>
+<label>哪一次失败最让你困惑？你以为会发生什么，实际发生了什么？
+<textarea name="stuck" maxlength="1600"></textarea></label>
+<label>遇到穿模、卡住、看不清、眩晕或音画异常了吗？
+<textarea name="bug" maxlength="2000" placeholder="如有，请写关卡、操作顺序、发生位置和能否重复。可以补充画质档位及分辨率。"></textarea></label>
+</section>
+<div class="row"><button id="save" type="submit">下载这份试玩记录</button><small>无需姓名、账号或联系方式。刷新页面会清空当前填写。</small></div>
+<p role="status" id="note"></p>
+</form>
+</article>
+<article id="summary" hidden>
+<h1>七号桌的反馈</h1>
+<p>选择玩家主动交回的 JSON 文件，浏览器会在本机汇总。再次选择会替换本批数据。导入前请自行去掉重复文件。</p>
+<label>导入试玩记录　<input type="file" id="files" accept=".json,application/json" multiple></label>
+<p id="imported" role="status"></p>
+<section id="table" hidden>
+<h2>每关体验</h2>
+<table><thead><tr><th>菜名</th><th>玩过</th><th>过关</th><th>清晰</th><th>公平</th><th>重玩</th></tr></thead><tbody></tbody></table>
+<p>分数只计算有评分的回答。斜杠后是有效评分人数。样本少时请先看具体经历。</p>
+<h2>原话与问题</h2><div id="voices"></div>
+</section>
+</article>
+<footer>金海大酒店　·　晚市 1.0.0<span>本地填写　/　不联网　/　不自动发送</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const dishes=['清蒸鲈鱼','白灼虾','白切鸡','避风塘炒蟹','金牌乳猪']
+const progress=['还没玩','试过','过关'],grades=['未评','1','2','3','4','5']
+const questions=['目标清晰','失败公平','想再玩']
+const version='kitchenescape-1.0.0'
+const create=(parent,kind,text)=>{let node=document.createElement(kind);node.textContent=text||'';parent.append(node);return node}
+function choice(parent,items,title){
+ const select=create(parent,'select')
+ select.setAttribute('aria-label',title)
+ items.forEach((s,k)=>{create(select,'option',s).value=String(k)})
+ return select
+}
+const controls=dishes.map((d,i)=>{
+ const row=create($('rooms'),'div')
+ row.className='row'
+ const name=create(row,'b');create(name,'i','壹贰叁肆伍'[i]);name.append(d)
+ const step=choice(row,progress,d+'进度')
+ const opts=create(row,'div');opts.className='options'
+ const scores=questions.map(q=>choice(create(opts,'label',q),grades,d+q))
+ const gate=()=>scores.forEach(s=>{s.disabled=step.value==='0'})
+ step.onchange=gate;gate()
+ return {step,scores}
+})
+function switchMode(review){
+ $('survey').hidden=review;$('summary').hidden=!review
+ $('play').setAttribute('aria-pressed',String(!review));$('review').setAttribute('aria-pressed',String(review))
+}
+$('play').onclick=()=>switchMode(false);$('review').onclick=()=>switchMode(true)
+$('answers').onsubmit=e=>{
+ e.preventDefault()
+ const data=Object.fromEntries(new FormData(e.target))
+ const courses=controls.map(({step,scores})=>({progress:+step.value,scores:scores.map(s=>s.disabled?0:+s.value)}))
+ if(!courses.some(c=>c.progress)&&!data.bug.trim()){
+   $('note').textContent='请至少选一关的进度。如果游戏无法启动，可以直接填写遇到的问题。';return
+ }
+ const url=URL.createObjectURL(new Blob([JSON.stringify({version,courses,...data},null,2)],{type:'application/json'}))
+ const link=document.createElement('a');link.href=url;link.download='七号桌-试玩记录-'+Date.now()+'.json';link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),1800)
+ $('note').textContent='已请求浏览器下载记录。感谢你愿意告诉我们！'
+}
+const valid=x=>x?.version===version&&Array.isArray(x.courses)&&x.courses.length===5&&x.courses.every(c=>[0,1,2].includes(c?.progress)&&Array.isArray(c.scores)&&c.scores.length===3&&c.scores.every(v=>Number.isInteger(v)&&v>=0&&v<=5))&&['mode','build','input','repeat','stuck','bug'].every(k=>typeof x[k]==='string'&&x[k].length<=2500)
+$('files').onchange=async()=>{
+ const data=[],files=Array.from($('files').files)
+ for(const f of files){
+   if(f.size>52000)continue
+   try{const x=JSON.parse(await f.text());if(valid(x))data.push(x)}catch{}
+ }
+ $('imported').textContent='已读入 '+data.length+' 份，跳过 '+(files.length-data.length)+' 份无效文件。'
+ $('table').hidden=!data.length
+ const target=document.querySelector('tbody');target.replaceChildren()
+ for(let i=0;i<5;i++){
+   const pool=data.map(x=>x.courses[i]).filter(c=>c.progress)
+   const scores=questions.map((q,j)=>{
+      const values=pool.map(c=>c.scores[j]).filter(Boolean)
+      return values.length?(values.reduce((a,b)=>a+b,0)/values.length).toFixed(1)+' / '+values.length:'—'
+   })
+   const row=create(target,'tr')
+   for(let cell of [dishes[i],pool.length+'',pool.filter(c=>c.progress===2).length+'',...scores])create(row,'td',cell)
+ }
+ $('voices').replaceChildren()
+ data.forEach((r,i)=>{
+   const node=create($('voices'),'blockquote')
+   create(node,'strong',[i+1,r.build,r.mode,r.input].join('　·　'))
+   for(let [k,label] of [['repeat','再来一次'],['stuck','失败体验'],['bug','异常反馈']])if(r[k].trim())create(node,'p',label+'　'+r[k])
+   if(!r.repeat.trim()&&!r.stuck.trim()&&!r.bug.trim())create(node,'p','只填写了评分。')
+ })
+}
+</script>
+</body>
+</html>

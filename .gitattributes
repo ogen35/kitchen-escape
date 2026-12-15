@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+vendor/three.module.min.js -text
+# Keep upstream license text verbatim, including original spacing.
+vendor/*.LICENSE.txt -whitespace
