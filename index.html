@@ -28,8 +28,10 @@
 <canvas></canvas><div id="veil"></div>
 <section id="hud" hidden><div id="balance" hidden><div class="axis"><kbd>A</kbd><div class="level"><i></i></div><kbd>D</kbd></div><div class="cue"></div></div>
 <div id="way" hidden></div><div id="beat" hidden><i></i><span></span></div><div id="combo" hidden></div><div id="flight" hidden><div><b id="slope"></b><span id="height"></span></div><svg viewBox="0 0 226 80"><path id="guideLine"/><polyline id="profile"/><g id="ricochets"></g><circle id="stop" r="3.4"/></svg></div><div id="info"></div><div id="hint"></div><div id="dead">装死中</div><div id="struggle" hidden><span></span><i><u></u></i></div></section>
-<div id="status" hidden><div class="meter"><small id="where"></small><b id="value"></b><i><u></u></i></div>
-<div class="watch"><b id="watch"></b><span id="bonus"></span></div></div>
+<div id="status" hidden><div class="leftStack"><div class="meter"><small id="where"></small><b id="value"></b><i><u></u></i></div>
+<div id="trick" hidden><kbd>F</kbd><span></span></div></div>
+<svg id="pickup" aria-hidden="true" hidden viewBox="-24 -30 48 60"><circle r="22" fill="none" stroke="#ffdd61" stroke-width="1.55"/><path fill="#ffbb27" d="M-16 -26h5v3h4v-3h5v3h4v-3h5v3h4v-3h5v52h-5v-3h-4v3h-5v-3h-4v3h-5v-3h-4v3h-5z"/><path fill="#fff0a2" d="M-13 -20h26v40h-26z"/><path d="M-11 -16h22M-11 16h22" stroke="#ec4c26" stroke-width="2"/><circle r="9" fill="#ea4122"/><path fill="#fffb91" d="M0 -6 6 0 0 6 -6 0z"/></svg>
+<div class="watch"><b id="watch"></b><span id="bonus"></span><div id="bearing" hidden><svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16" fill="none" stroke="currentColor" opacity=".53" stroke-width="1.6"/><path d="M0 -15 10 11 0 6 -10 11Z" fill="currentColor"/></svg><div><em></em><strong></strong></div></div></div></div>
 <div id="flash" role="status" hidden></div>
 <section id="menu">
 <main class="bill">
@@ -43,9 +45,10 @@
 <aside class="paper"></aside>
 <div class="keyboard-note">请用电脑和键盘游玩</div>
 <div class="shortcuts">
-<button data-act="KeyT" id="relayKey" hidden>T　连台挑战</button><button data-act="KeyG" id="photoKey" hidden>G　合影</button><button data-act="KeyQ">Q　设置</button><button data-act="KeyM" id="audioLabel">M　声音</button><button data-act="KeyN" id="musicLabel">N　配乐</button><button data-act="Quit" id="quit" hidden>退出</button>
+<button data-act="KeyT" id="relayKey" hidden>T　连台挑战</button><button data-act="KeyG" id="photoKey" hidden>G　合影</button><button data-act="KeyC" id="albumKey">C　相册 <b></b></button><button data-act="KeyQ">Q　设置</button><button data-act="KeyM" id="audioLabel">M　声音</button><button data-act="KeyN" id="musicLabel">N　配乐</button><button data-act="Quit" id="quit" hidden>退出</button>
 </div>
 </section>
+<section id="album" role="dialog" aria-label="夜班相册" aria-modal="true" hidden></section>
 <button data-act="KeyG" id="photoHint" hidden>空格 / Esc　返回</button>
 <section id="end" hidden></section>
 <section id="prefs" role="dialog" aria-label="游戏设置" aria-modal="true" hidden></section>

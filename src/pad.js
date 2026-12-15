@@ -3,6 +3,9 @@
 const directions=['KeyW','KeyS','KeyA','KeyD']
 const shortcuts=['Space','Escape','KeyZ','KeyH','Backspace','KeyQ','KeyM','KeyN','KeyR','KeyP']
 function action(index,mode){
+  if(index===10)return 'KeyE'
+  if(index===11)return 'KeyC'
+  if(index===2&&mode==='action')return 'KeyF'
   if(index===2&&['menu','end','photo'].includes(mode))return 'KeyG'
   if(index===3&&['menu','end'].includes(mode))return 'KeyT'
   return shortcuts[index]
@@ -41,6 +44,8 @@ export class Pad {
       if(down(12+i)||values[i]>(this.held.has(12+i)?.31:.57))hit.add(12+i)
     }
     for(let i=0;i<10;i++)if(down(i))hit.add(i)
+    if(down(10))hit.add(10)
+    if(down(11))hit.add(11)
     if(this.blocked){
       if(!hit.size)this.blocked=false
       return
@@ -59,9 +64,9 @@ export class Pad {
   }
 }
 const labels={W:'↑',S:'↓',A:'←',D:'→',Space:'Ａ',空格:'Ａ',Esc:'Ｂ',P:'Start',Q:'RB',G:'Ｘ',T:'Ｙ',R:'View',
-  Z:'Ｘ',H:'Ｙ',退格:'LB',退格键:'LB',M:'LT',N:'RT'}
+  Z:'Ｘ',H:'Ｙ',F:'Ｘ',C:'R3',E:'L3',退格:'LB',退格键:'LB',M:'LT',N:'RT'}
 export function padText(s){
-  return s.replaceAll('W A S D','方向键').replace(/\b(W|S|A|D|Space|Esc|P|Q|G|T|R|Z|H|M|N)\b|空格|退格键?/g,k=>labels[k])
+  return s.replaceAll('W A S D','方向键').replace(/\b(W|S|A|D|Space|Esc|P|Q|G|T|R|Z|H|M|N|F|C|E)\b|空格|退格键?/g,k=>labels[k])
 }
 const originals=new WeakMap()
 export function prompts(el,pad){

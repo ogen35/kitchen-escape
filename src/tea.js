@@ -1,10 +1,21 @@
+import * as T from '../vendor/three.module.min.js'
 import {actionMarks,dust} from './acting.js'
-import {craft} from './studio.js'
-import {bottles,cups,plates,garnish,canopy,rolls,pipeRun,potHook,bamboo,foliage,teaPot,foodTray,iron,nickel,mint,crate} from './props.js'
+import {buildTeaRoom,skyHatch} from './teaHouse.js'
+import {flowerPlate,springCup} from './teaNight.js'
+import {iron,nickel} from './props.js'
 import {halo} from './light.js'
-import {group,make,place,sign,world,lantern,windowFrame,blob,rad,palette as P,ticket} from './art.js'
+import {make,place,sign,world,blob,rad,palette as P,ticket} from './art.js'
 import {chicken} from './cast.js'
 const {sin,cos,PI,abs,max,min}=Math
+// Ease off the forward look while the tray comes back down and as the
+// drop lands. Camera travel stays positive and no game clock is paused.
+function reactionLead(x,night){
+  const ease=(a,b)=>T.MathUtils.smoothstep(x,a,b)
+  if(night)return 2.28*(ease(14.3,20.72)-ease(23.86,29.9))
+    +2.26*(ease(78.11,84.85)-ease(88.47,94.9))
+  return 2.95*(ease(32.81,39.2)-ease(42.35,48.64))
+    +2.16*(ease(66.05,71.72)-ease(74.31,81.642))
+}
 
 function basket(w,special){
   const r=w*.5
@@ -20,12 +31,12 @@ function basket(w,special){
     }
     ring(0,-.069,0,r,.062,0xffc36a,rad,0,0,32)
     cyl(0,-.047,0,r*.936,.09,0xefbb68,32)
-    for(let i=-3;i<=3;i++)box(i*r*.236,.002,0,.014,.009,2*Math.sqrt((r*.907)**2-(i*r*.236)**2),0xdb9453)
+    for(let i of [-1,1])box(i*r*.622,.002,0,.026,.009,r*1.321,0xe5a659)
     if(!special){
-      cyl(0,-2.414,0,r*.923,3.27,0x8b4d28,32)
-      for(let i=0;i<4;i++){
-        cyl(0,-1.294-i*.76,0,r*.959,.56,0xc68039,32)
-        cyl(0,-.965-i*.76,0,r*.99,.1,0xb7602a,32)
+      cyl(0,-4,0,r*.923,6.3,0x8b4d28,32)
+      for(let i=0;i<6;i++){
+        cyl(0,-1.416-i*.98,0,r*.959,.84,0xbf773c,32)
+        cyl(0,-.976-i*.98,0,r*.965,.087,0xab612e,32)
       }
     }else{
       for(let s of [-1,1]){
@@ -50,194 +61,86 @@ function steamBed(){
     box(0,-2.936,.801,.69,.428,.269,P.ink)
     for(let s of [-1,1])cyl(s*.134,-2.918,.974,.096,.112,s>0?P.fire:P.honey,9,1,0,0,rad)
     ring(0,-1.09,0,1.12,.092,P.honey)
-    cyl(0,-1.14,0,1.061,.076,0xa8fff5,24)
+    cyl(0,-1.14,0,1.061,.117,0xa8fff5,24)
     for(let i=0;i<3;i++)for(let s of [-1,1])box(.173*s,-1.46+.2*i,1.119,.466,.089,.04,0xb9faff,-s*.602)
   })
 }
-function lid(){
+function lid(short){
   return make(({cyl,ring,rod,box})=>{
     cyl(0,.19,0,1.214,.38,P.red,32,.84)
     cyl(0,.39,0,1.02,.037,0xc74724,32)
     ring(0,.06,0,1.206,.063,0xfb7927)
     ring(0,.33,0,1.056,.045,P.honey)
-    cyl(0,4.63,0,.074,8.5,0x653e2a,10)
+    if(short)rod(0,.55,0,0,.55,-4.922,.074,0x653e2a,10)
+    else cyl(0,4.63,0,.074,8.5,0x653e2a,10)
     for(let s of [-1,1])rod(s*.41,.4,0,s*.234,.61,0,.089,P.brass)
     rod(-.29,.598,0,.29,.598,0,.086,P.honey)
     for(let i=-2;i<3;i++)for(let s of [-1,1])box(.36*i+.073*s,.199,Math.sqrt(1.145**2-(.36*i)**2),.19,.056,.076,P.milk,s*.61)
   })
 }
-function moonWindow(b,seed){
-  windowFrame(b,0,3.51,-4.62,2.976,0x5cbcd0)
-  // Pressure fit low skyline within circular lattice. Sun and clouds catch the last peach light.
-  for(let k=-6;k<=6;k++){
-    let h=.46+.419*(1+sin(k*37+seed))+(k===1?.668:0)
-    const x=k*.392
-    b.box(x,1.85+h*.5,-4.38,.403,h,.096,k%2?0x39788a:0x6196a0)
-    for(let j=0;j<2;j++)for(let i of [-.086,.086])b.box(x+i,1.87+h*.71-j*.223,-4.329,.075,.09,.037,(j+k)%3?0xffd277:0x175367)
-    if(k===1)b.rod(x,1.82+h,-4.361,x,2.39+h,-4.361,.021,0x5e8fa1)
-  }
-  for(let k of [-1,1]){
-    for(let i=0;i<3;i++)b.ell(k*(1.41+.259*i),4.65+.263*k+.047*i,-4.44,.441,.102,.049,0xffe9bf)
-    b.box(4.62*k,3.74,-4.446,.853,3.52,.249,0x8d1f21)
-    for(let i=-1;i<=1;i++)b.box(k*4.62,3.74+i*.924,-4.29,.438,.438,.06,0xeb983d,PI*.25)
-  }
-  b.cyl(.72,4.61,-4.47,.697,.038,0xffcc75,32,1,0,0,rad)
+function steamCloud(){
+  // A single filled outline keeps the curls translucent without dark seams
+  // where multiple transparent spheres used to overlap.
+  const s=new T.Shape()
+  s.moveTo(-.27,-.24)
+  s.bezierCurveTo(-.602,-.244,-.604,.167,-.334,.176)
+  s.bezierCurveTo(-.283,.604,.332,.472,.297,.112)
+  s.bezierCurveTo(.672,.159,.537,-.331,.219,-.241)
+  s.bezierCurveTo(.028,-.203,-.053,-.497,-.112,-.627)
+  s.bezierCurveTo(-.181,-.43,-.079,-.266,-.27,-.24)
+  return new T.Mesh(new T.ShapeGeometry(s,6),new T.MeshBasicMaterial({
+    color:0xe5fff4,transparent:true,opacity:.248,depthWrite:false
+  }))
 }
-function teaWall(b,index){
-  const {box,cyl,rod,ell}=b
-  const type=index%4
-  const cladding=[0x13616a,0x255965,0x266570,0x1a494c][type]
-  box(0,3,-5,12.02,15,.36,cladding)
-  for(let i=-4;i<11;i++){
-    box(0,i,-4.809,12,.018,.04,0x1c454d)
-    for(let j=-6;j<6;j+=2)box(j+(i%2),i+.5,-4.805,.018,1,.041,0x153e47)
-  }
-  if(type===0)moonWindow(b,index)
-  if(type===1){
-    // 灰蓝排烟罩、铜勺和传菜夹。顶部光条压住深色器具的轮廓。
-    canopy(b,0,5.88,-3.527,9.4)
-    pipeRun(b,-5.53,4.91,-3.731,5.44,.077)
-    for(let k=0;k<7;k++)potHook(b,-4.41+1.345*k,4.914,-3.69,k)
-    for(let k of [-1,1]){
-      box(k*2.3,6.801,-3.545,2.157,1.544,.911,iron)
-      for(let j=0;j<7;j++)box(k*2.3,6.159+j*.19,-3.067,1.992,.057,.06,nickel)
-      b.at(k*3.693,.98,-3.72,0,()=>crate(b,0,0,0))
+// Feather origins are kept in room coordinates. Once released they drift
+// back into the steam instead of following the moving character.
+function looseFeathers(scene){
+  const shape=make(({ell,rod})=>{
+    ell(0,.059,0,.084,.193,.056,0xffe9b6,-.179,0,0,9)
+    ell(.043,.147,0,.057,.143,.032,0xfff6da,-.394,0,0,9)
+    rod(-.042,-.214,0,.025,.095,.024,.012,0xffc478,6)
+  },false)
+  const plume=Array.from({length:3},()=>place(scene,shape.clone()))
+  for(const m of plume)m.name='loose-feather'
+  let start=-10,x=0,y=0,face=1
+  return (p,reduced)=>{
+    if(p.fall||p.caught||p.clock<start||reduced)start=-10
+    if(p.flourish>0&&!reduced&&!p.fall&&!p.caught){
+      const age=.42-p.flourish
+      if(abs(start-(p.clock-age))>.055){
+        start=p.clock-age
+        face=p.face;x=p.x-p.vx*age;y=p.y-p.vy*age+.594
+      }
     }
-    b.box(.813,2.923,-3.66,6.671,.092,.091,P.brass)
-    for(let j=0;j<3;j++)rolls(b,-2.057+j*2.36,2.89,-3.638,j)
-  }
-  if(type===2){
-    // 传菜口后侧的宴会厅
-    box(0,4.256,-4.56,9.418,4.736,.301,0x432a33)
-    for(let k=-4;k<=4;k++){
-      box(k+.05,4.023,-4.337,.84,4.442,.123,0x8c352b)
-      box(k+.05,4.319,-4.24,.081,4.151,.062,0xdd7838)
-      if(!(k%2))lantern(b,k,4.883+(k%3)*.26,-3.961,.981)
+    for(const [i,m] of plume.entries()){
+      const a=(p.clock-start-i*.046)/(.923+i*.136)
+      m.visible=a>0&&a<1
+      if(!m.visible)continue
+      const drift=1-(1-a)**3
+      m.position.set(x-face*(.273+(1.253-.843*i)*drift+.18*sin(8*a+i)),
+        y+(.504+.665*i)*sin(PI*min(1,a*1.383))-.956*a,.259+.26*i)
+      m.rotation.set(.411*sin(i+8*a),3.141*a+i,face*(i+5.763*a+sin(9*a+i)))
+      m.scale.setScalar(min(1,a*11,(1-a)*3.1))
     }
-    for(const s of [-1,1]){
-      box(s*4.96,4.16,-3.967,.272,5.107,.59,nickel)
-      box(0,4.16+s*2.466,-3.967,10.171,.19,.59,nickel)
-    }
-    for(let i=0;i<5;i++){
-      const x=(i-2)*1.855
-      rod(x,6.561,-3.06,x,4.353,-3.06,.037,P.ink)
-      cyl(x,4.102,-3.06,.539,.503,0xa6562e,16,.333)
-      cyl(x,3.843,-3.06,.541,.073,0xffde8e,16)
-      foodTray(b,x,1.99,-3.414,i)
-    }
-    box(0,1.903,-3.456,10.24,.167,1.728,iron)
-    box(0,1.952,-2.604,10.29,.051,.067,nickel)
-  }
-  if(type===3){
-    // 洗消和铜管区
-    for(let k of [-1,1]){
-      box(3.28*k,4.154,-4.21,2.263,4.664,.883,iron)
-      box(3.28*k,4.154,-3.764,2.094,4.489,.078,nickel)
-      for(let j=0;j<10;j++)box(3.28*k,4.374+j*.157,-3.717,1.68,.079,.046,0x234655)
-      box(3.28*k,3.735,-3.682,1.732,.409,.068,P.ink)
-      for(let j=-1;j<=1;j++)box(3.28*k+j*.434,3.71,-3.626,.177,.162,.051,j?mint:P.fire)
-      rod(1.865*k,-1,-3.98,1.865*k,8.59,-3.98,.12,P.brass)
-      for(let j=0;j<6;j++)cyl(1.865*k,j*1.02+.63,-3.98,.167,.106,iron,10)
-      b.ring(1.865*k,2.836,-3.713,.314,.055,P.fire,0)
-      box(1.865*k,2.836,-3.72,.639,.039,.041,P.fire,.43)
-    }
-    cyl(0,4.425,-4.425,1.383,.307,P.ink,32,1,0,0,rad)
-    b.ring(0,4.425,-4.169,1.373,.117,nickel,0)
-    for(let j=0;j<6;j++)box(0,4.425,-3.922,2.631,.021,.028,nickel,PI/6*j)
-    for(let j=0;j<4;j++)b.ring(0,4.425,-3.89,.332*(j+1),.018,nickel,0)
-    pipeRun(b,-5.16,6.86,-3.742,5.16)
-  }
-  for(let k of [-1,1]){
-    box(5.94*k,3,-4.053,.26,14,.617,0x75312a)
-    for(let y of [0,6.7,7.2])box(5.94*k,y,-4,.381,.19,.732,P.brass)
-    if(type!==2)lantern(b,k*5.127,5.892,-2.996,1.21)
-  }
-  for(let y of [-1.04,1.006,7.12]){
-    box(0,y,-3.739,12,.194,1.514,iron)
-    box(0,y+.096,-3.026,12,.043,.167,nickel)
-    box(0,y-.03,-2.976,12,.032,.129,0x366475)
-    for(let i=-5;i<=5;i++)box(i,y,-2.937,.062,.057,.071,P.brass)
-  }
-  for(let i=0;i<8;i++){
-    const x=i*1.44-4.991,j=(i+index)%6
-    if(type!==2){
-      if((i+2*type)%5===1)continue
-      if(j===0)foliage(b,x,1.107,-3.531,1.032)
-      else if(j===1||j===2)plates(b,x,1.107,-3.61,4+(i*7+index)%6,.568)
-      else if(j===3)bamboo(b,x,1.107,-3.684,2)
-      else if(j===4&&type===0){ /* 月窗留空 */ }
-      else if(j===4)teaPot(b,x,1.107,-3.626,0x2b897c)
-      else bottles(b,x,1.107,-3.568,j)
-      if((i*3+index)%4===0)continue
-      if(j>2)crate(b,x,-.935,-3.606,j%2?0x348980:0x124356)
-      else bamboo(b,x,-.935,-3.664,4+(i%2))
-    }else{
-      plates(b,x,-.919,-3.603,6+i%3,.446)
-      if(i===1||i===5)rolls(b,x-.51,1.061,-2.91,j)
-    }
-  }
-  for(let i=0;i<2;i++)pipeRun(b,-6,7.62+i*.45,-2.4,6,i?.095:.141)
-}
-function stove(b){
-  const {box,cyl,ring,rod}=b
-  box(0,-3.726,0,12.006,.422,8.53,iron)
-  box(0,-3.491,0,12.001,.104,8.406,0x567a83)
-  for(let j=-1;j<=1;j++){
-    const x=j*4
-    box(x,-3.432,0,3.93,.068,3.908,0x123544)
-    for(let a=-5;a<=5;a++)box(x+a*.321,-3.377,0,.078,.077,3.697,iron)
-    for(let s of [-1,1]){
-      box(x,-3.399,2.044*s,4.007,.094,.146,P.brass)
-      for(let a=0;a<3;a++)box(x,-3.411,(2.429+a*.531)*s,3.891,.059,.478,0x6a8d96)
-      box(x,-3.417,3.95*s,4.012,.196,.168,nickel)
-    }
-  }
-  for(let j of [-1,1]){
-    pipeRun(b,-6,-2.237+j*.276,-3.44,6,.139)
-    box(5.461*j,-2.78,-3.493,.166,1.363,.22,P.ink)
-  }
-  for(let i=-3;i<=3;i++){
-    box(i*1.629,-2.546,-4.511,1.491,1.711,.572,iron)
-    box(i*1.629,-2.498,-4.166,1.342,1.511,.125,nickel)
-    box(i*1.629,-2.284,-4.023,.693,.088,.174,0x233c4e)
   }
 }
-
-
-function buildTeaRoom(scene){
-  const walls=[],fans=[],base=make(stove)
-  const types=[0,1,2,3].map(i=>make(b=>teaWall(b,i)))
-  const fanset=make(({ell,cyl})=>{
-    for(let i=0;i<5;i++){
-      const a=PI*2*i/5
-      ell(.763*sin(a),.763*cos(a),.015,.275,.566,.087,0x8cc5ca,-a+.282,0,0,8)
-    }
-    cyl(0,0,.074,.232,.188,0x518995,12,1,0,0,rad)
-  })
-  const labels=['金 海 茶 楼','现 蒸 现 卖','七 号 桌','高 温 蒸 汽','鸳 鸯 奶 茶','虾 饺 皇','点 心 出 餐','当 心 湿 滑','金 海 晚 市','招 牌 烧 卖','关 灯 收 档','歡 迎 再 來']
-  for(let i=-1;i<=11;i++){
-    const n=(i+4)%4,m=place(scene,types[n].clone(),12*i,0,0)
-    walls.push(m);m.add(base.clone())
-    place(m,sign(labels[(i+12)%12],3.301,.832,n%2?'#123f46':'#952416',n%2?'#f0dc90':'#ffe397'),0,6.412,-2.79)
-    if(n===3)fans.push(place(m,fanset.clone(),0,4.425,-4.09))
-    if(n===2)for(let j=-2;j<=2;j++)halo(m,j*1.855,3.767,-2.89,3.245,0xff9e42,.48)
-    if(n!==2)for(let s of [-1,1])halo(m,s*5.127,5.892,-2.49,4.34,0xff6021,.587)
-    if(i===0)place(m,craft('cat'),.793,1.151,-3.568,-.373,.86)
-    if(n===0)halo(m,.72,4.61,-4.226,4.66,0xffb737,.573)
-    if(n===1)place(m,make(({box})=>box(0,5.631,-2.765,8.96,.127,.039,0xc3fdf4),false))
-  }
-  return (x,t)=>{
-    for(let wall of walls)wall.visible=abs(wall.position.x-x)<24
-    for(let fan of fans)fan.rotation.z=-t*2.2
-  }
-}
-
 export function teaView(p){
-  const {scene,camera,aim}=world({sky:0x254752,haze:0x54878c,near:10,far:32,ambient:1.553,light:1.83,bounce:0x80d9e6})
+  const {scene,camera,aim}=world(p.night?
+    {sky:0x203958,haze:0x274266,near:13.42,far:36,ambient:1.467,light:1.808,bounce:0x80abff}:
+    {sky:0x254752,haze:0x487575,near:12.2,far:36,ambient:1.553,light:1.83,bounce:0x80d9e6})
   const bird=chicken(),shadow=blob(.638,.329),marks=actionMarks(scene,5),kick=dust(scene)
   scene.add(bird.root,shadow)
-  const teaRoom=buildTeaRoom(scene)
+  const steam=steamCloud()
+  const teaRoom=buildTeaRoom(scene,p)
+  const feathers=looseFeathers(scene)
+  const cups=[]
   const meshes=p.beds.map(b=>{
+    if(b.type==='cup')return springCup(scene,b,steam,cups)
+    if(b.type==='leaf'){
+      const m=place(scene,flowerPlate(b.w),b.x,b.h)
+      m.name='flower-plate'
+      return m
+    }
     const m=place(scene,basket(b.w,!!b.a),b.x,b.h,0)
     if(b.type==='step'){
       const stake=make(({cyl,box})=>{
@@ -247,9 +150,11 @@ export function teaView(p){
         box(.411,1.65,.094,.159,.159,.028,P.fire,PI*.25)
       })
       place(m,stake,-1.48,0,-.74)
-      place(m,sign('第'+['一','二','三','四'][Math.ceil(b.id/5)]+'笼',1.62,.5,'#9c3423','#ffda8b'),0,-.429,b.w/2+.077)
+      const label='第'+['一','二','三','四'][p.steps.indexOf(b)]+'笼'
+      if(p.night)place(m,sign(label,1.063,.429,'#9c3423','#ffda8b'),-1.01,.992,-.685)
+      else place(m,sign(label,1.62,.5,'#9c3423','#ffda8b'),0,-.429,b.w/2+.077)
     }
-    if(!b.a&&!b.type&&b.id%4!==3){
+    if(!b.a&&!b.type&&b.id%4!==3&&b.id!==5&&b.id!==6&&!p.night){
       const dumplings=make(({ell,cyl,box,rod})=>{
         for(let k=0;k<3;k++){
           const x=(k-1)*.546,z=-b.w*.268+.12*abs(k-1)
@@ -277,45 +182,50 @@ export function teaView(p){
     }
     return m
   })
-  const puffs=[],steam=make(({ell})=>ell(0,0,0,.184,.107,.135,0xd9ffff),false)
-  steam.material=steam.material.clone();steam.material.transparent=true;steam.material.opacity=.388;steam.material.depthWrite=false
+  const puffs=[],arrows=[]
   for(const [x,cap] of p.fans){
     const vent=place(scene,steamBed(),x)
-    halo(vent,0,.066,0,4.56,0x71fff1,.527)
+    halo(vent,0,-.462,0,3.72,0x71fff1,.379)
     const up=place(vent,make(({box})=>{
-      for(let i=0;i<3;i++)for(let s of [-1,1])box(.185*s,.36+i*.548,.132,.457,.102,.05,0xbcfff0,-s*.625)
+      for(let i=0;i<2;i++)for(let s of [-1,1])box(.172*s,.285+i*.425,.132,.432,.085,.05,0x96e9dc,-s*.625)
     },false))
-    up.userData.direction=true
-    for(let i=0;i<18;i++){
-      puffs.push({m:place(scene,steam.clone()),x,cap,i})
+    arrows.push({up,x})
+    const mist=steam.clone()
+    mist.material=steam.material.clone()
+    for(let i=0;i<5;i++){
+      puffs.push({m:place(scene,mist.clone()),x,cap,i})
     }
   }
   const covers=p.lids.map(l=>({
-    m:place(scene,lid(),l.x),
+    m:place(scene,lid(l.rim),l.x),
     warn:place(scene,make(({ring})=>ring(0,0,0,1.187,.068,0xff4717),false),l.x,l.y+.035)
   }))
   const slips=p.slips.map(([x,y])=>place(scene,ticket(),x,y,.02))
-  place(scene,make(b=>{
-    b.box(0,2.82,-1.5,5.1,5.68,.38,0x8d3721)
-    b.box(0,2.82,-1.28,4.6,5.28,.18,0xffdb8b)
-    for(let s of [-1,1])b.box(s*2.32,2.82,-1,.26,6.23,.4,P.brass)
-    b.box(0,5.71,-1,5.55,.32,.64,P.red)
-  }),126.9,1,0)
-  place(scene,sign('天 窗　→',3.3,.85),126.9,6.22,-.7)
+  const hatch=skyHatch(scene,p.night)
   function draw(t,menu,reduced){
     const {x,y}=p
-    teaRoom(x,t)
     for(const [i,b] of p.beds.entries())meshes[i].position.y=b.h
+    for(const animate of cups)animate(p,reduced)
+    for(const {up,x:jet} of arrows){
+      up.position.y=-.63
+      up.scale.setScalar(1-T.MathUtils.smoothstep((x-jet)*p.face,-2.4,-.9))
+    }
     for(const {m,x,cap,i} of puffs){
       m.visible=abs(x-p.x)<15
       if(!m.visible)continue
-      const a=(t*(.504+i%4*.052)+i*.236)%1
-      m.position.set(x+.76*sin(4.1*i+a*3),-1+a*(cap+1.55),sin(1.34*i)*.376)
-      m.scale.setScalar(.18+1.44*sin(PI*a))
+      if(i===0)m.material.opacity=.268*(1-.935*T.MathUtils.smoothstep((p.x-x)*p.face,-.053,1.69))
+      const a=((reduced?0:t)*.724+i*.2)%1
+      const side=i%2?1:-1,swell=p.jet&&abs(x-p.x)<1.2?1.125:1
+      m.position.set(x+side*(.19+.356*a+.13*sin(a*9+i)),-1+a*(cap+1.15),-.46-.215*cos(i))
+      m.rotation.z=-side*(.219+.136*sin(i+a*6))
+      m.scale.setScalar((.589+.689*a)*min(1,12*a,4*(1-a))*swell)
     }
     for(let [i,l] of p.lids.entries()){
-      const {m,warn}=covers[i];m.position.y=l.h+(l.warn&&!reduced?.063*sin(t*42):0)
-      warn.visible=l.warn||l.danger
+      const {m,warn}=covers[i]
+      m.position.y=l.h+(l.warn&&!reduced&&(!l.rim||p.stand!==l.rim)?.063*sin(t*42):0)
+      // The red warning belongs to the landing surface in front of us.
+      // Keep it on through the entire collision interval, even on a turn.
+      warn.visible=(l.warn||l.danger)&&((x-l.x)*p.face<2.42||!!l.rim&&p.stand===l.rim)
       warn.scale.setScalar(l.warn&&!reduced?.86+.14*cos(t*12):1)
     }
     slips.forEach((m,i)=>{
@@ -323,8 +233,10 @@ export function teaView(p){
     })
     bird.root.visible=!p.caught
     bird.root.position.set(x,y,0);bird.root.rotation.y=menu?-.804+.116*sin(t*1.8):p.face<0?PI+.132:-.132
-    bird.pose(t,p.run,!p.stand||p.flap>0,p.glide,p.land,p.jet)
-    const b=p.beds.find(b=>abs(x-b.x)<b.w*.5&&b.h<=y+.08)
+    const effort=menu||reduced?0:(p.flourish||0)
+    bird.pose(t,p.run,!p.stand||p.flap>0,p.glide,p.land,p.jet,p.vy,effort)
+    feathers(p,reduced||menu)
+    const b=p.stand?.type==='rim'?p.stand:p.beds.findLast(b=>abs(x-b.x)<b.w*.5&&b.h<=y+.08)
     shadow.visible=!!b&&!p.caught
     if(b){shadow.position.set(x,b.h+.024,0);shadow.material.opacity=.32/(1+max(0,y-b.h))}
     aim(x,0)
@@ -333,12 +245,19 @@ export function teaView(p){
       camera.position.set(1.24,1.29,3.32*fit)
       camera.lookAt(-.984,.69,.246)
     }else{
-      const k=1.34+min(2.78,max(-.34,y-1.01)*.65),ahead=min(2.47,127.4-x)
-      camera.position.set(x+ahead-.7,k+2.75,10.38*fit)
+      const hold=reduced?0:reactionLead(x,p.night)
+      const height=1.34+min(2.78,max(-.34,y-1.01)*.65)
+      const beat=reduced?0:max(hold*.316,T.MathUtils.smoothstep(x,61.3,68.88)-T.MathUtils.smoothstep(x,73.68,81))
+      const first=reduced?0:T.MathUtils.smoothstep(x,14.24,17.12)-T.MathUtils.smoothstep(x,23.33,27.84)
+      const k=p.night?2.086+min(4.453,max(-.34,y-.73)*.73):height+beat*(3.48-height)+.639*first
+      const ahead=min(2.47-hold,127.4-x)
+      camera.position.set(x+ahead-.7,k+2.75,(p.night?11.812:10.38)*fit)
       camera.lookAt(x+ahead,k,.01)
     }
+    teaRoom(x,t,camera,reduced)
+    hatch(x)
     kick(x,y+.059,.159,reduced?0:p.caught?1-p.fall/.64:1-p.land/.145,.883,p.caught?2.15:.79)
-    marks(x,y+.891,.21,camera,menu||reduced?0:p.jet?.651:p.fall?1-p.fall/.64:0,.771,-.81,1.62)
+    marks(x,y+.891,.21,camera,menu||reduced?0:p.fall?1-p.fall/.64:0,.771,-.81,1.62)
   }
   return {scene,camera,draw}
 }

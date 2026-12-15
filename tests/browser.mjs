@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
 export const base = fileURLToPath(new URL('../',import.meta.url)), out = resolve(base, process.env.QA_DIR || '.cache')
-export async function open({size=[1366,768],manual=true,hook='',storage={}}={}){
+export async function open({root=process.env.QA_SOURCE?resolve(process.env.QA_SOURCE):base,size=[1366,768],manual=true,hook='',storage={}}={}){
   await mkdir(out,{recursive:true})
   const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome', headless:true,
     args:['--enable-gpu','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']})
@@ -17,8 +17,8 @@ export async function open({size=[1366,768],manual=true,hook='',storage={}}={}){
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url())
     const file = url.hostname==='kitchen.local'?decodeURIComponent(url.pathname.slice(1))||'index.html':'vendor/three.module.min.js'
-    const name=resolve(base,file)
-    if(!name.startsWith(resolve(base)+sep))return route.abort()
+    const name=resolve(root,file)
+    if(!name.startsWith(resolve(root)+sep))return route.abort()
     const type=file.split('.').pop()
     let body=await readFile(name)
     if(file==='index.html')body=body.toString().replace('</script></body>',ext+'</script></body>')

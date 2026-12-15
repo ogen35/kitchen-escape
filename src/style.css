@@ -25,7 +25,7 @@ article{width:21em}h2{font-size:2em;margin:.5em auto}p{font-size:.82em;line-heig
 #hint,#info,#struggle{background:#071f28e6;padding:.58em 1.2em;border-radius:4px}
 #hint{bottom:6%;font-size:15px}#info{top:5%;letter-spacing:2px;font-size:14px}
 #dead{font-size:13px;font-weight:bold;text-shadow:0 1px 3px #00191e,0 0 6px #00191e;letter-spacing:1px}
-#struggle{bottom:18%;color:#ffca84}i{display:block;margin-top:9px;height:7px;background:#ffffff38}u{display:block;height:100%;background:#ff642d}
+#struggle{bottom:18%;color:#ffca84}#hud i,.meter i{display:block;margin-top:9px;height:7px;background:#ffffff38}u{display:block;height:100%;background:#ff642d}
 pre{position:fixed;top:0;left:12px;background:#00171ce8;color:#d8ffed;line-height:1.65;padding:14px}
 #info:empty,#hint:empty{display:none}
 #audioTip{position:fixed;bottom:4%;right:3%;padding:.7em 1em;color:#fff6dc;background:#061b23e8;border-radius:4px;letter-spacing:.07em;font-size:14px}
@@ -163,7 +163,8 @@ article.paper .actions{display:flex;gap:.625em;justify-content:space-between;fle
 #prefs .actions{margin-top:.9em}
 #status{position:fixed;inset:0;color:#fff3d0;font-size:var(--hud)}
 .meter,.watch{position:absolute;top:3%;background:var(--deep);padding:.62em .89em .71em;min-width:11.58em;border-radius:.2em;font-size:.927em}
-.meter{left:2.05%;border-left:.23em solid #ffad56}
+.leftStack{position:absolute;top:3%;left:2.05%;display:flex;flex-direction:column;align-items:flex-start;gap:.48em}
+.meter{position:static;border-left:.23em solid #ffad56}
 .watch{right:2.05%;min-width:7.92em;text-align:right;font-variant-numeric:tabular-nums}
 .meter b,.watch b{display:block;line-height:1.56}
 .meter small,.watch span{font-weight:500;letter-spacing:.096em;font-size:.831em;color:#ffca86}
@@ -215,3 +216,80 @@ body.playing{cursor:none}
 body.pad .keyboard-note{display:none}
 body.pad button#quit{white-space:nowrap}
 body.pad #balance kbd{font-family:KitchenText,'Segoe UI Symbol',sans-serif}
+
+#pickup{position:absolute;pointer-events:none;margin:-1.9em -1.52em;width:3.04em;height:3.8em;transform-origin:center;filter:drop-shadow(0 .12em .18em #892d0963);z-index:2}
+.watch.paid{background:#fbe5a9;color:#103b3f;box-shadow:0 .2em #d8873c}
+.watch.paid span{color:#ab3f26}
+/* Secondary actions borrow the hotel's printed order colours. */
+#trick{display:flex;gap:.52em;align-items:center;font-size:calc(.905 * var(--hud));font-weight:700;line-height:1.26;background:#ffe4a2;color:#153433;box-shadow:0 .13em #9e5d28;border-radius:.2em;padding:.36em .72em .36em .51em}
+#trick kbd{font:700 .94em/1.34 KitchenText,sans-serif;min-width:1.66em;padding:.05em .25em;text-align:center;background:#153e3a;color:#fff6d9;border:0;border-radius:.18em}
+#trick.spent{color:#fff2ce;background:var(--deep);box-shadow:none}
+#trick.spent kbd{background:#6b8580}
+#trick.used{background:#8bf3cc;box-shadow:0 .12em #1d7357}
+article.paper .signature{color:var(--brick);font-weight:700}
+@media(max-width:850px){#trick{font-size:11px}}
+
+
+/* Night-shift contact book. The photos, type and perforations follow the
+   hotel's tickets, leaving the only bright action on the right. */
+#albumKey b{color:#f4d294;font-size:.89em;letter-spacing:.05em}
+#albumKey.newPrint{color:#9cfada}
+#albumKey.newPrint b{color:inherit}
+.shortcuts{gap:1em}
+#album{position:fixed;inset:0;display:grid;place-items:center;z-index:4;background:#02161ada;color:var(--ivory);font-size:min(1.2vw,2.05vh)}
+#album .jacket{display:grid;grid-template-columns:19em 51.5em;background:#124644;box-shadow:0 2em 4em #00111366,inset 0 0 0 .16em #2b635b;border-radius:.35em;padding:1.12em;border:.35em solid #0f3939}
+#album .strip{align-self:stretch;padding:1.91em 1.89em 1.3em .97em;border-right:.1em dashed #89aa8a80;display:flex;flex-direction:column}
+#album .studio{color:#f6c681;font-size:.92em;letter-spacing:.19em;font-weight:700}
+#album h2{font-family:KitchenSong,STSong,SimSun,serif;font-size:2.85em;letter-spacing:.14em;line-height:1.45;margin:.21em 0 .84em;color:#fff2cf}
+#album .indexes{display:flex;flex-direction:column;gap:.48em}
+#album .leaf{height:3.11em;display:grid;grid-template-columns:2.6em auto 3.55em;align-items:center;text-align:left;background:#0d3638;border-radius:.12em}
+#album .leaf span{font-size:1.07em;font-weight:700;white-space:nowrap}
+#album .leaf i{text-align:center;color:#91b3a5;font:600 .9em KitchenText,sans-serif}
+#album .leaf b{font-size:.83em;font-weight:500;color:#9bbbad;text-align:center}
+#album .leaf:hover{background:#286661}
+#album .leaf[aria-pressed=true]{color:#173d3c;background:#ffe2a8;box-shadow:0 .18em #855534}
+#album .leaf[aria-pressed=true] i,#album .leaf[aria-pressed=true] b{color:#9f4527;font-weight:800}
+#album .camStatus{font-size:.94em;line-height:1.7;margin:auto .39em 0;color:#b8dacf;min-height:3.4em}
+#album .albumDesk{display:grid;gap:1.62em;grid-template-rows:auto 3em;padding:1.25em 1.52em 1.3em 2.35em}
+#album .print{padding:1.1em;background:#fff2d4;box-shadow:0 .6em 1.5em #021f2285;animation:layPhoto .22s ease-out both;color:#113b3d}
+#album .negative{position:relative;background:#163e43;aspect-ratio:16/9;overflow:hidden;box-shadow:inset 0 0 0 .18em #103b3b4d}
+#album .negative img{display:block;width:100%;height:100%;object-fit:cover}
+#album .poster{height:100%;width:100%;display:grid;place-items:center;background:linear-gradient(156deg,#ffffff08 0 67%,#0000000b 67%)}
+#album .poster:before{content:"";position:absolute;width:46%;aspect-ratio:1;border-radius:50%;background:#ffcb6a12;box-shadow:0 0 0 .13em #ffe49035,0 0 0 1.55em #ecce7d09}
+#album .poster svg{position:relative;width:48%;filter:drop-shadow(0 .4em #02292f33);transform:rotate(-7deg)}
+#album .signatureRow{display:flex;align-items:center;justify-content:space-between;padding:.97em .68em .13em;gap:.7em}
+#album .signatureRow small{color:#a73c1e;letter-spacing:.14em;font-size:.84em}
+#album .snapTitle{font:900 2em/1.44 KitchenSong,serif;letter-spacing:.044em}
+#album .signatureRow p{font-size:1.04em;margin:.18em 0 .07em;font-weight:600}
+#album .mini{width:7.8em;display:grid;place-items:center;transform:rotate(4deg);outline:.073em dashed #1e625e;outline-offset:.17em}
+#album .mini svg{width:86%}
+#album .waiting{font:900 1.63em KitchenSong,serif;color:#ac482b;border:.1em solid;outline:.048em solid;outline-offset:.125em;transform:rotate(-10deg);padding:.14em .55em;margin-right:.67em;letter-spacing:.07em}
+#album .direct{display:flex;align-items:center;gap:1.3em;white-space:nowrap}
+#album .direct button{font-size:1.08em;font-weight:700;line-height:2.63;padding:0 1.05em;border-radius:.18em}
+#album .direct span{font-size:.94em;color:#e7dcca;margin-right:auto}
+#album .direct .exit{padding-left:0;color:#fff0cd}
+#album .saveCard{background:#286762;color:#fff4df;box-shadow:0 .16em #082423}
+#album .shoot{background:#c44123;color:#fff7df;box-shadow:0 .16em #742c21}
+#album .direct button:hover{filter:brightness(1.24)}
+@keyframes layPhoto{from{opacity:.48;transform:rotate(-2.3deg) translateY(.85em)}to{opacity:1;transform:rotate(-.53deg)}}
+@media(max-aspect-ratio:3/2){#album{font-size:1.29vw}.shortcuts{font-size:min(1.19vw,2vh);gap:.78em}}
+@media(max-aspect-ratio:6/5){.shortcuts{gap:.68em;font-size:1.1vw}}
+
+
+aside.paper{overflow:visible}
+#supperKey{display:block;position:absolute;left:.5em;right:.5em;top:calc(100% + .42em);padding:.55em .47em;
+ white-space:nowrap;color:#fff3d5;background:#a62f19;box-shadow:0 .18em #682811;
+ font:700 .98em/1.34 KitchenText,sans-serif;letter-spacing:.04em}
+#supperKey .marks{color:#ffda84}
+#supperKey:hover{background:#ce4a25}
+.order-image{display:flex;align-items:center;gap:1.15em;line-height:1.61;padding:.48em 1.2em;background:#154645;color:var(--ivory);font:700 .93em/1.62 KitchenText,sans-serif}
+.order-image svg{width:5.4em;height:3.8em}
+.order-image .marks{color:#ffda81;letter-spacing:.17em}
+
+
+#bearing{display:flex;align-items:center;text-align:left;gap:.6em;border-top:1px solid #ffda8647;margin-top:.48em;padding-top:.48em;color:#ffd286;min-width:7.7em}
+#bearing svg{height:2.46em;width:2.46em;flex-shrink:0}
+#bearing em,#bearing strong{display:block;line-height:1.53;font-size:.88em;white-space:nowrap;font-style:normal}
+#bearing strong{padding:0;background:none;letter-spacing:.04em;color:#fff5d8;font-size:1.01em}
+#bearing.facing,#bearing.facing strong{color:#83ffce}
+

@@ -27,18 +27,19 @@ export function enamel(mat,actor=false){
       }else{
         if(hall<2.5){
           float back=smoothstep(1.65,3.7,-p.z);
-          float windowLight=1.-smoothstep(1.84,2.06,abs(mod(p.x-.56*p.y+6.,12.)-6.));
-          float ray=windowLight*max(0.,n.y)*smoothstep(-1.27,.22,p.y);
-          outgoingLight*=mix(vec3(.97,.99,1.),vec3(1.19,1.06,1.),ray);
+          float windowLight=1.-smoothstep(4.82,4.99,abs(mod(p.x+.63*p.y+7.1,24.)-12.));
+          float ray=windowLight*smoothstep(-1.27,.22,p.y);
+          vec3 amber=mix(vec3(1.18,1.05,.92),vec3(1.29,1.21,.99),back);
+          outgoingLight*=mix(vec3(.93,.97,1.),amber,ray);
           outgoingLight*=mix(.59,1.,smoothstep(-2.04,1.05,p.y));
-          outgoingLight=mix(outgoingLight,vec3(.032,.114,.125),.253*back);
+          outgoingLight=mix(outgoingLight,vec3(.021,.09,.104),.18*back);
         }else if(hall<3.5){
-          float water=1.-smoothstep(-1.2,.0,p.y);
-          float ripple=sin(p.z*8.+sin(p.x*1.7+kitchenClock*1.34)*.45+kitchenClock*1.4)
-             *smoothstep(.42,.93,cos(p.x*1.181+p.z*2.69-kitchenClock*.471));
-          outgoingLight*=vec3(.734,.92,1.036);
-          outgoingLight+=water*step(.93,ripple)*vec3(.018,.085,.109);
-          outgoingLight=mix(outgoingLight,vec3(.019,.079,.116),.17*smoothstep(6.1,8.,abs(p.x)));
+          float water=1.-smoothstep(-1.06,-.96,p.y);
+          float ripple=sin(p.z*4.17+sin(p.x*.87+kitchenClock*.66)*.369+kitchenClock*1.13)
+             *smoothstep(.48,.927,cos(p.x*.971+p.z*2.19+sin(p.z*1.636)-kitchenClock*.42));
+          outgoingLight*=vec3(.904,.976,1.014);
+          outgoingLight+=water*step(.933,ripple)*vec3(.039,.104,.096);
+          outgoingLight=mix(outgoingLight,vec3(.024,.102,.12),.181*smoothstep(6.44,8.1,abs(p.x)));
         }else{
           float port=smoothstep(431.,461.,-p.z);
           float fromWindow=1.-smoothstep(1.93,2.05,abs(mod(p.z+p.x*.46,15.)-7.5));

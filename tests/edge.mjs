@@ -14,7 +14,7 @@ async function check(label){
    const top=qa.hasPrefs?'#prefs article,#prefs button':
       document.querySelector('#end:not([hidden])')?'#end article,#end button':
       qa.v.state==='menu'?'.bill,.dish,aside.paper,.shortcuts,#guide,#start,.instructions,aside p':
-      '#balance,#way,#beat,#combo,#flash,#flight,#info,#hint,#struggle,.meter,.watch,#dead:not([hidden])'
+      '#balance,#way,#beat,#combo,#flash,#flight,#info,#hint,#struggle,#trick,.meter,.watch,#dead:not([hidden])'
    let errors=[]
    const nodes=visible(top)
    const bounds=nodes.map(e=>[e,e.getBoundingClientRect()])

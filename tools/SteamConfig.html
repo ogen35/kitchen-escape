@@ -62,7 +62,7 @@ function update(){
  const filename='app_build_'+app+(preview?'_preview':'_upload')+'.vdf'
  el('save').textContent=msg?'下载配置':'下载 '+filename
  const code=[
- '"AppBuild"','{','    "AppID" "'+app+'"','    "Desc" "Kitchen Escape Win64 1.0.0"',
+ '"AppBuild"','{','    "AppID" "'+app+'"','    "Desc" "Kitchen Escape Win64 1.2.0"',
  '    "ContentRoot" "..\\KitchenEscape\\"','    "BuildOutput" "..\\SteamBuildOutput\\"',
  ...(preview?['    "Preview" "1"']:[]),
  '    "Depots"','    {','        "'+depot+'"','        {','            "FileMapping"','            {',

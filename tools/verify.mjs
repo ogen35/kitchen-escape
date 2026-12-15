@@ -13,7 +13,7 @@ const run=(args,env={})=>{
   console.log('OK · '+((performance.now()-time)/1000).toFixed(1)+' s')
 }
 run(['--test',...readdirSync('tests').filter(n=>n.endsWith('.test.mjs')).map(n=>'tests/'+n)])
-for(const suite of ['kitchen','audio','camera','timing','play','relay','pad','edge','soak','shaders','recovery','feedback']){
+for(const suite of ['kitchen','audio','camera','tricks','album','supper','acting-night','acting-drop','hotel-night','hotel','timing','play','relay','pad','edge','soak','shaders','recovery','feedback']){
  run(['tests/'+suite+'.mjs'],suite==='soak'?{LOOPS:process.env.LOOPS||'20'}:{})
 }
 if(!flags.has('--source')){

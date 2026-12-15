@@ -25,7 +25,7 @@ async function launch(){
   protocol.handle('kitchen',async request=>{
     const url=new URL(request.url)
     const name=url.pathname.slice(1)
-    if(url.host!=='hotel'||!(/^(index\.html|game\.js|boot\.js|style\.css|src\/[a-z]+\.(css|js)|vendor\/(?:three\.module\.min\.js|Kitchen(?:Text|Song)\.woff2))$/.test(name)))
+    if(url.host!=='hotel'||!(/^(index\.html|game\.js|boot\.js|style\.css|src\/[a-zA-Z0-9_-]+\.(css|js)|vendor\/(?:three\.module\.min\.js|Kitchen(?:Text|Song)\.woff2))$/.test(name)))
       return new Response('Not found',{status:404})
     try{
       const type=({'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'})[path.extname(name)]
@@ -49,6 +49,25 @@ async function launch(){
   })
   ipcMain.on('kitchen:quit',e=>{if(e.sender===wc)app.quit()})
   ipcMain.on('kitchen:full',e=>{if(e.sender===wc)main.setFullScreen(!main.isFullScreen())})
+  // The renderer supplies pixels, never a path. Only the owner of the
+  // window selects a destination in the native Save dialog.
+  let printing=false
+  ipcMain.handle('kitchen:print',async(e,i,uri)=>{
+    if(e.sender!==wc||e.senderFrame!==wc.mainFrame||printing||!Number.isInteger(i)||i<0||i>4||
+      typeof uri!=='string'||uri.length>5200000||!uri.startsWith('data:image/png;base64,'))return false
+    const pixels=Buffer.from(uri.slice(22),'base64')
+    if(pixels.length<40||pixels.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||
+      pixels.readUInt32BE(16)!==1600||pixels.readUInt32BE(20)!==1200)return false
+    printing=true
+    try{
+      const result=await dialog.showSaveDialog(main,{
+        title:'保存金海大酒店纪念照',defaultPath:'金海留影-0'+(i+1)+'.png',filters:[{name:'PNG 图片',extensions:['png']}]
+      })
+      if(result.canceled||!result.filePath||path.extname(result.filePath).toLowerCase()!=='.png')return false
+      await fs.writeFile(result.filePath,pixels)
+      return true
+    }finally{printing=false}
+  })
   const update=()=>wc.send('kitchen:display',main.isFullScreen())
   main.on('enter-full-screen',update);main.on('leave-full-screen',update)
   main.on('closed',()=>{main=null;app.quit()})

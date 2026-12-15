@@ -10,6 +10,9 @@ try{
    const keys=driver.logs
    const replay=hz=>{
      const tick=1/120,base=qa.stamp
+     // Replays run faster than wall time. Keep both browser clocks on the simulated timeline.
+     let wall=base
+     Object.defineProperty(performance,'now',{configurable:true,value:()=>wall})
      qa.startCourse(0)
      const actual=[]
      let j=0,prev=0,frame=0,peak=0
@@ -20,15 +23,18 @@ try{
        while(keys[j]&&keys[j][0]/120+.00039*Math.sin(keys[j][0]*3)<=now){
           const [t,code,down]=keys[j++]
           const timeStamp=base+1000*t/120+.39*Math.sin(t*3)
+          wall=timeStamp+.05
           qa.keyboard({type:down?'keydown':'keyup',code,isTrusted:true,timeStamp,preventDefault(){}})
           actual.push([t,Math.round(qa.v.time*120)])
        }
-       qa.advanceThrough(base+1000*now)
+       wall=base+1000*now
+       qa.advanceThrough(wall)
        prev=now
        if(qa.v.state==='play')peak=Math.max(peak,Math.abs(now-qa.v.time))
      }
      for(let k of ['Space','KeyA','KeyD','KeyW'])input(k,false)
      const ok=qa.v.state==='end'&&qa.next===1
+     delete performance.now
      return {hz,worstTickError:peak/tick,realigned:actual.filter(([a,b])=>a!==b).length,actual:actual.length,win:ok}
    }
    return [30,45,60,75,90,100,120,144,165,240].map(replay)

@@ -1,12 +1,19 @@
 import {Relay,relayRecord,total,courses,options,records,cleared,award,save,canSave,stats,letters,clock,marks,stars} from './service.js'
 import {Pad,prompts} from './pad.js'
 import {lighting,enamel as paint} from './light.js'
+import {servicePortraits,posePortrait,portraitCamera} from './tableau.js'
+import {dishBook,dishTubs} from './dishes.js'
+import {orders,available,nightKey,supperIntro,finishOrder,previewOrder} from './supper.js'
+import {makeAlbum} from './album.js'
+import {moves,brake,gripRail} from './tricks.js'
 import {Flight} from './flight.js'
 import {Wharf} from './wharf.js'
 import {Banquet} from './banquet.js'
 import {teaView} from './tea.js'
 import {coldView} from './cold.js'
 import {hallView} from './hall.js'
+import {makeTailSpray,slap as slapAt,tailPose,wipePose} from './kitchen-splash.js'
+import {makeRescueRig,rescueRun,rescueSide,rescueCue,rescueStep,stepBack} from './kitchen-rescue.js'
 import * as THREE from '../vendor/three.module.min.js'
 const CONFIG={
  shrimp:{ // 白灼虾 · 所有长度为米，时间为秒，角度为度
@@ -538,8 +545,14 @@ function hotLine(original=true){
   Y(x,h+.217,z,.268,.178,.084,0x1a2731,20)
   M(x,h+.26,z,.266,.007,m,Q)
   Y(x,h+.262,z,.244,.245,.004,0x0f1c21,20)
-  R(x+.195,h+.242,z+.156,x+.39,h+.318,z+.312,.017,d)
-  R(x+.278,h+.274,z+.223,x+.39,h+.318,z+.312,.022,o)
+  if(!original&&i===2){
+   // 这口锅的柄朝过道，给旁边起盆的手和盆沿留空。
+   R(x+.059,h+.242,z+.238,x+.119,h+.318,z+.491,.017,d)
+   R(x+.086,h+.274,z+.346,x+.119,h+.318,z+.491,.022,o)
+  }else{
+   R(x+.195,h+.242,z+.156,x+.39,h+.318,z+.312,.017,d)
+   R(x+.278,h+.274,z+.223,x+.39,h+.318,z+.312,.022,o)
+  }
   P([[x-.245,h+.244,z-.058],[x-.332,h+.291,z-.05],[x-.332,h+.291,z+.05],[x-.245,h+.244,z+.058]],.011,s)
   if(i===2){
    R(x,h+.262,z,x-.14,h+.453,z+.319,.011,l)
@@ -819,11 +832,12 @@ function prepIsland(){
   B(u,.36,v,.07,.57,.07,M)
   B(u,g+.01,v,.082,.02,.082,L)
  }
- B(x,(g+h)/2,z,w-.08,h-g,d-.08,D)
+ // 折边包住内胆。内胆的上下端都收进钢板内，避免两张面同时闪现。
+ B(x,(g+h-.038)/2,z,w-.08,h-g-.084,d-.08,D)
  B(x,g+.012,z,w-.11,.024,d-.11,K)
  for(let u=a+.15;u<b;u+=.35)B(u,g+.008,z,.035,.016,d-.1,D)
  B(x,h-.041,z,w,.08,d,M)
- B(x,h-.005,z,w+.002,.01,d+.002,L)
+ B(x,h-.005,z,w+.002,.01,d+.002,0x90adba)
  for(let k of [-1,1]){
   let v=z+k*(d/2-.035)
   B(x,g+.012,v,w-.08,.024,.018,L)
@@ -867,7 +881,7 @@ function prepIsland(){
  }
  // 分装料盆、上菜盘
  for(let i=0;i<6;i++){
-  let p=x-.5+i%3*.49,q=z+(i<3?.25:-.25)
+  let p=x-.5+i%3*.44,q=z+(i<3?.25:-.25)
   B(p,h+.05,q,.4,.1,.278,M)
   B(p,h+.1,q,.43,.014,.305,L)
   B(p,h+.107,q,.382,.004,.257,D)
@@ -1389,6 +1403,10 @@ const steamPuffs=Array.from({length:12},(_,i)=>{
  scene.add(m);return m
 })
 function accents(t){
+ if(!shrimpMode&&grip&&grip.sprayAge>0&&grip.sprayAge<.608){
+  if(!grip.burst)grip.burst={from:fish.mesh.tailTip(),to:holder.head.localToWorld(V(-.027,.556,.134))}
+  tailSpray.flick(grip.burst,grip.sprayAge)
+ }else tailSpray.animate(splash,splash?time-splash.start:0)
  drops.forEach((m,i)=>{
   let u=(t*1.66+i/3)%1
   m.position.set(1.51*sx,.79-u*u*.79,(.862+u*.25)*sz);m.scale.y=1+u*1.5
@@ -1442,8 +1460,12 @@ function fishArt(length){
   o.scale.set(a,b,c);o.position.set(x,y,z);J[n].add(o);return o
  }
  const lip=oval(1,-12,0,13,12,8,12,0xf46736)
- oval(2,13,27,10,16,3,16,0xfff1d3);oval(2,13,30,10,12.3,2.3,12.3,0x151727)
- oval(2,16,32,13.5,2.58,.84,2.58,0xfffffa)
+ oval(2,13,27,10,16,3,16,0xfff1d3)
+ const pupil=oval(2,13,30,10,12.3,2.3,12.3,0x151727),gleam=oval(2,16,32,13.5,2.58,.84,2.58,0xfffffa)
+ root.gaze=(up=0,behind=0)=>{
+  pupil.position.set(13+2.6*up,30,10-2.85*behind)
+  gleam.position.set(16+2.6*up,32,13.5-2.85*behind)
+ }
  oval(1,-6,10,12,1.6,2,13,0x593622)
  for(let [i,x,y,z] of [[2,-18,26,0],[3,19,34,1],[4,-20,31,9],[4,13,31,-12],[5,2,23,1],[5,22,19,9]])
   {
@@ -1452,7 +1474,7 @@ function fishArt(length){
    let spot=oval(i,x+2,y+6.1,z+1,2,1.1,2,0xffffff)
    dots.push([m,spot])
   }
- root.pose=(t,q,m,wet,r,grip=0,wave=0,strain=1)=>{
+ root.pose=(t,q,m,wet,r,grip=0,wave=0,strain=1,slap=0)=>{
   let b=sin(t*(wet<C.low/C.max?15:4)),x=0,z=0;
   lip.position.x=-12+3*b
   skin.color.setRGB(.44+.56*wet,.45+.55*wet,.48+.52*wet);
@@ -1461,9 +1483,11 @@ function fishArt(length){
   body.rotation.z=r;body.position.y=(35+34*abs(sin(r)))*(1-grip)
   J.forEach((j,i)=>{
    let a=(i-4)*.57*q+sin(t*25-i*.83)*(.018+.68*m)*(1-q);
+   if(slap)a+=slap*[-.12,-.207,-.221,-.12,0,.575,1.184,1.433][i]
    // 握点不随甩尾漂移，弯折主要发生在鳃前和尾柄
    if(grip){
-    let swing=sin(wave+(i<4?.32:-.44)*(i-4))*[.77,.67,.32,0,0,.42,1.08,1.31][i]
+    let swing=sin(wave+(i<4?.32:-.54)*(i-4))*[.39,.32,.19,0,0,.62,1.26,1.54][i]
+    if(i>=5)swing+=.26
     a=mix(a,swing*strain,grip)
    }
    j.rotation.y=a;j.c=cos(a);j.s=sin(a);j.position.set(x,0,z);
@@ -1476,6 +1500,17 @@ function fishArt(length){
    pos.setXYZ(i,j.position.x+u*j.c+w*j.s,y,j.position.z-u*j.s+w*j.c)
   });pos.needsUpdate=true
  };
+ root.tailTip=()=>J[7].localToWorld(new T.Vector3(21,1,-43))
+ // 取变形后的鳍面最低点贴地。拍尾的俯仰会让静态包围盒失准。
+ const up=new T.Vector3(),inv=new T.Quaternion()
+ root.groundOffset=()=>{
+  up.set(0,1,0).applyQuaternion(inv.copy(root.quaternion).invert())
+  const lift=up.y*body.position.y
+  up.applyQuaternion(inv.copy(body.quaternion).invert())
+  let low=Infinity
+  for(let i=0;i<pos.count;i++)low=min(low,pos.getX(i)*up.x+pos.getY(i)*up.y+pos.getZ(i)*up.z)
+  return -(lift+low)*root.scale.y
+ }
  root.pose(0,0,0,1,0);return root
 }
 // 锅里的油响由两路稀疏脉冲组成。整晚共用一份只读缓冲区，选菜或重开时
@@ -1873,6 +1908,52 @@ function makeKitchenAudio(a){
   let out=where?pan(position(where)[0],r.fx):r.fx,h=r.signals
   const hush=d=>{r.hush=max(r.hush,t+d);glide(r.bed.gain,A.duck,t,.012)}
   switch(id){
+   case 'rubberDuck':{
+    hush(.51)
+    for(let n=0;n<3;n++)china(out,t+.046*n,.074-.01*n,963+237*n)
+    const pitch=[428,523,622][v]
+    for(const [n,k] of [.2,.413].entries()){
+     note(out,t+k,pitch*1.26,.117,.066,'triangle',pitch*.78)
+     note(out,t+k,pitch*2.21,.111,.039,'sine',pitch*1.74)
+     noise(out,t+k,pitch*2,.068,.031,.57,pitch*2.41)
+    }
+    break
+   }
+   case 'trick0':
+    noise(out,t,1690,.21,.174,.63,487,.012)
+    for(let j=0;j<6;j++)droplet(out,t+j*.027,.043,615+91*j)
+    if(v===2){hush(.32);wood(h,t+.12,78,.12,.153);wood(h,t+.203,66,.087,.26)}
+    break
+   case 'trick1':
+    hush(.22);knock(h,t,.115,565);knock(h,t+.057,.088,930)
+    noise(out,t+.016,2430,.303,.103,.8,355)
+    break
+   case 'trick2':
+    noise(out,t,590,.18,.179,.66,2790,.042)
+    noise(out,t+.136,1730,.195,.096,.76,601,.017)
+    note(h,t+.034,711,.105,.071,'sine',974)
+    note(h,t+.133,957,.163,.062,'sine',660)
+    break
+   case 'trick3':
+    knock(out,t,.17,781);knock(out,t+.056,.122,942)
+    noise(out,t+.061,431,.212,.149,.73,180)
+    wood(h,t+.19,60,.102,.18)
+    break
+   case 'lion':
+    hush(.58)
+    // Two drum calls and the cymbal answering the bell, one voice per arch.
+    for(const [dt,start,vol] of [[0,203,.21],[.128,183,.145],[.306,259,.242]]){
+     note(h,t+dt,start,.227,vol,'sine',start*.352)
+     noise(out,t+dt,1370,.036,.118,.96,339)
+    }
+    ring(out,t+.318,v%2?257:306,.082,.845,[[1,1,1],[1.447,.37,.68],[2.161,.35,.716],[3.339,.15,.441],[4.46,.132,.252]])
+    noise(out,t+.32,7951,.302,.087,.47,915)
+    break
+   case 'trick4':
+    hush(.4)
+    for(const [dt,v] of [[0,.079],[.174,.135]])ring(h,t+dt,1030,v,.68,[[1,1,1],[2.512,.28,.81],[3.36,.19,.29],[1.005,.43,.93]])
+    noise(out,t+.26,1280,.387,.064,.5,280,.058)
+    break
    case 'ticket':
     hush(.91)
     // 传菜铃、分两次走纸、切纸和弹簧回位。
@@ -2057,7 +2138,7 @@ function counterProps(){
  add(q,q[0]+.26*sx,z+.18*sz,.39,.39,.199)
  add(q,q[0]+.77*sx,z-.12*sz,.615,.615,.213)
  for(let j of [-1,1]){
-  add(q,x-.01*sx,z+j*.25*sz,1.44,.319,.14)
+  add(q,x-.06*sx,z+j*.25*sz,1.34,.319,.14)
   add(q,x+j*.67*sx,z,.05,.05,.61)
  }
  for(let i=0;i<3;i++){
@@ -2081,6 +2162,25 @@ function surface(p){
 function solid(p){
  return inBucket(p)&&p.y<B[3]-.00001||solids.some(q=>p.y<q[4]-.00001&&p.y+.07>(q[5]||0)&&inside(p,q))
 }
+// 桌沿挡住高跳时，鱼侧翻钻入缝隙。表演和镜头按同一条边过渡。
+function skimCounter(p){
+ if(!p.air||p.origin>=.1)return 0
+ const z=cos(p.yaw),edge=z>0?island[2]-p.z:p.z-island[3]
+ return smooth(abs(z),.16,.37)*smooth(min(p.x-island[0],island[1]-p.x),.055,.272)*
+  (1-smooth(edge,.067,.48))*smooth(edge,-.19,-.012)
+}
+// 案板上侧躺露眼，掌心将到时才转身。只改变演出，转向和跳跃仍用真实朝向。
+function boardPose(p,j){
+ let yaw=p.yaw+.37*clamp(p.idle/C.still)
+ if(!onTable(p)||p.stun)return {yaw,roll:0,tuck:0}
+ if(!j)j=chefs.find(c=>c.attack&&!c.attack.hit&&!c.attack.low)
+ const a=j?.attack
+ const tuck=a&&p.load<0&&!p.air&&!p.turning?smooth(a.t/a.duration,.596,.989)*
+  (1-smooth(dist(a,p),a.limit,a.limit+.054)):0
+ yaw+=diff((j?.yaw||0)+PI*.5-yaw)*tuck
+ const rest=(1-smooth(max(0,p.load),0,.267))*(1-smooth(p.y-G.board[4],.096,.32))
+ return {yaw,tuck,roll:(.893+.384*tuck+.058*sin(time*6))*rest}
+}
 // 角色只依赖环境查询、动作输入与事件回调。预测和实跳共用积分器。
 class Fish{
  constructor(env){
@@ -2093,6 +2193,11 @@ class Fish{
  get state(){return this.stun?'晕眩':this.air?'腾空':this.load>=0?'蓄力':this.v?'滑行':this.wait?'恢复':this.dead?'装死':'侧躺'}
  jump(q,escape=false){
   let small=q<0,D=escape?C.escape:small?C.hop:mix(...C.range,q),A=escape?.32:small?C.rise:mix(...C.apex,q)
+  // 挡水沿前只够原地扑腾。给落地滑行和尾鳍留出余量，不落进板后的夹缝。
+  if(small&&inside(this,G.board)&&this.y===G.board[4]){
+   const z=cos(this.yaw)
+   if(z>0&&this.z+D*z>G.board[3])D=min(D,max(.087,(G.board[3]-.145-this.z)/z))
+  }
   this.vy=sqrt(2*C.gravity*A);this.v=D*C.gravity/(2*this.vy)
   this.ejected=escape;this.queued=-1;this.carry=0;this.small=small;this.origin=this.y;this.air=true;this.idle=0;this.load=-1
   if(small)this.cd=C.cool
@@ -2140,6 +2245,7 @@ class Fish{
   for(let k of ['wait','stun','cd'])this[k]=max(0,this[k]-dt)
   // Rolling off a ledge never erases a held charge. Tuck the tail on
   // the way down, but launch only after reaching a solid surface.
+  if(pendingSpray)springTail()
   if(!keys.Space)this.carry=0
   else if((this.air&&this.vy<=0&&!this.ejected)||this.stun)this.carry=min(1,this.carry+dt/C.charge)
   this.turning=0
@@ -2171,31 +2277,50 @@ class Fish{
  }
  pose(t,caught){
   let bounce=this.wait/C.recover,wild=caught||this.stun,roll=wild?sin(t*27)*1.4:this.air?.48*sin(this.vy):bounce*PI*2
+  if(this.air&&!wild)roll=mix(roll,(sin(this.yaw)>0?-1:1)*(1.54-.16*sin(this.vy)),skimCounter(this))
   this.mesh.position.set(this.x,this.y+.045*abs(sin(2*PI*bounce))*bounce,this.z)
-  this.mesh.rotation.set(0,this.yaw+.37*clamp(this.idle/C.still),0)
-  this.mesh.pose(t,max(0,this.load),wild?1:this.air?.42:max(.22*abs(this.turning),bounce*.5),this.wet/C.max,roll)
+  const posed=boardPose(this)
+  this.mesh.rotation.set(0,posed.yaw,0)
+  if(posed.roll)roll=posed.roll+(this.air?.33*roll:.294*sin(2*PI*bounce)*bounce)
+  let slap=0
+  if(splash&&!this.air&&time-splash.start<.535){
+   const {gather,snap,settle,turn}=tailPose(time-splash.start)
+   slap=splash.side*(gather-.982*snap+.25*settle)
+   this.mesh.rotation.y+=diff(splash.yaw-this.mesh.rotation.y)*(1-smooth(time-splash.start,.08,.413))
+   this.mesh.rotation.y+=splash.side*(.692*turn-.361*snap)
+   const tap=smooth(time-splash.start,.098,slapAt)*(1-smooth(time-splash.start,slapAt,.228))
+   this.mesh.position.y+=.016*gather+.021*snap+.011*settle-.012*tap
+   this.mesh.rotateX(.169*gather-.361*tap+.114*settle)
+   roll+=splash.side*(.51*gather-.683*snap+.22*settle)
+  }
+  this.mesh.pose(t,max(0,this.load),wild?1:this.air?.42:max(.22*abs(this.turning),bounce*.5),this.wet/C.max,roll,0,0,1,slap)
+  if(!this.air&&!this.wait&&!wild)this.mesh.position.y=this.y+this.mesh.groundOffset()
+  if(splash&&!splash.tapped&&!this.air&&time-splash.start>=slapAt&&time-splash.start<.201){
+   splash.tapped=true
+   splash.from.copy(this.mesh.tailTip());splash.from.y=splash.ground+.019
+  }
  }
 }
 let fish=new Fish({start:{...spawn,y:G.board[4],yaw:-.08},bounds:pt(X,Z),fell:p=>p.origin>=h-C.lip&&p.y<.04,ground,solid,surface,land,launch:(p,q)=>{if(p===fish)sound('jump',max(0,q))},rim:p=>p.origin<h+C.lip&&lips.some(q=>inside(p,q))})
 const bassFish=fish
 // 额剑尖为 -Z，尾扇沿 +Z。虾壳、内层及附肢各自合批，尺寸按毫米标注。
-function shrimpArt(length){
+function shrimpArt(length,shellTint=0x88dddb){
  const root=new T.Group(),body=new T.Group(),bones=Array.from({length:8},()=>new T.Matrix4()),
   groups=[],X=V(1,0,0),Y=V(0,1,0),Z=V(0,0,1)
  root.scale.setScalar(length/80);root.add(body)
  const colorSet=(a,b=a,c=b)=>[a,b,c].map(v=>new T.Color(v))
- const shell=colorSet(0x74a8aa,0xfa9c88,0xff3713),shade=colorSet(0x295668,0xbb5544,0xc51d0b),
-  pale=colorSet(0xc5ebd9,0xffdec2,0xff9955),band=colorSet(0x497876,0xe77a61,0xf52f0e),
-  belly=colorSet(0xadc1ac,0xffccb0,0xff754d),toe=colorSet(0xeb9961,0xff935d,0xe83415),
-  tip=colorSet(0x9f4823,0xe75e3e,0xad180e),black=colorSet(0x080d16),glint=colorSet(0xf4fffd)
+ const shell=colorSet(shellTint,0xff9c73,0xff3713),shade=colorSet(0x22778b,0xbb5544,0xc51d0b),
+  pale=colorSet(0xecfff2,0xffedca,0xff9955),band=colorSet(0x42afb5,0xe77a61,0xf52f0e),
+  belly=colorSet(0xd3f0e3,0xffccb0,0xff754d),toe=colorSet(0xffaa63,0xff935d,0xe83415),
+  tip=colorSet(0xe66739,0xe75e3e,0xad180e),black=colorSet(0x080d16)
  function batch(material){
   let vertices=[],indices=[],geo=new T.BufferGeometry(),m=new T.Mesh(geo,material)
   m.castShadow=true;body.add(m)
-  function add(i,p,c,flex=0){
-   vertices.push([i,p,c,flex]);return vertices.length-1
+  function add(i,p,c,flex=0,hook){
+   vertices.push([i,p,c,flex,hook]);return vertices.length-1
   }
   // 围绕每段长轴的截面列，可以生成甲片、眼柄和逐渐变细的须。
-  function loft(i,rows,N,colors,axis=X){
+  function loft(i,rows,N,colors,axis=X,hooks){
    let start=vertices.length
    for(let n=0;n<rows.length;n++){
     let [x,y,z,w,h=w,flex=0]=rows[n],p=V(x,y,z)
@@ -2203,7 +2328,13 @@ function shrimpArt(length){
      up=tangent.clone().cross(axis).normalize(),right=up.clone().cross(tangent)
     for(let j=0;j<N;j++){
      let a=j*PI*2/N,v=p.clone().addScaledVector(right,w*cos(a)).addScaledVector(up,h*sin(a))
-     let k=add(i,v,typeof colors==='function'?colors(n,j,a):colors,flex)
+     let hook
+     if(hooks){
+      const row=hooks[n],d=V(...hooks[min(n+1,hooks.length-1)]).sub(V(...hooks[max(0,n-1)])).normalize()
+      const face=d.clone().cross(axis).normalize()
+      hook=V(...row).addScaledVector(face.clone().cross(d),row[3]*cos(a)).addScaledVector(face,row[3]*sin(a))
+     }
+     let k=add(i,v,typeof colors==='function'?colors(n,j,a):colors,flex,hook)
      if(n){
       let l=start+n*N+(j+1)%N
       indices.push(k-N,l-N,k,l-N,l,k)
@@ -2225,14 +2356,24 @@ function shrimpArt(length){
    geo.setIndex(indices);geo.setAttribute('position',xyz);geo.setAttribute('color',rgb)
    geo.boundingSphere=new T.Sphere(V(),125)
    let last=-1
-   groups.push((pink,red,heat)=>{
+   groups.push((pink,red,heat,brace)=>{
     let minY=Infinity
     for(let k=0;k<vertices.length;k++){
-     let [i,p,c,flex]=vertices[k]
+     let [i,p,c,flex,hook]=vertices[k]
      v.copy(p)
      if(flex)v.addScaledVector(motion[i],flex)
+     if(brace&&hook){
+      // 转动时沿圆弧合拢，不能把脚尖直线插过管心。
+      const R=O.width*40/length
+      const a=atan2(v.x,R+11.5+v.y),b=atan2(hook.x,R+9.76+hook.y)
+      const angle=mix(a,b,brace)
+      const face=(R+1.25)/cos(angle-PI/6*Math.round(angle*6/PI))
+      const r=max(face,mix(hypot(v.x,R+11.5+v.y),hypot(hook.x,R+9.76+hook.y),brace))
+      v.set(r*sin(angle),r*cos(angle)-R-11.5+1.74*brace,mix(v.z,hook.z,brace))
+     }
      v.applyMatrix4(bones[i])
-     xyz.setXYZ(k,v.x,v.y,v.z);minY=min(minY,v.y)
+     xyz.setXYZ(k,v.x,v.y,v.z)
+     if(!hook||!brace)minY=min(minY,v.y)
      if(heat!==last){
       color.copy(c[0]).lerp(c[1],pink).lerp(c[2],red)
       rgb.setXYZ(k,color.r,color.g,color.b)
@@ -2245,9 +2386,16 @@ function shrimpArt(length){
   }
   return {loft,oval,finish}
  }
+ // 亮斑取眼球法线在相机上的投影，侧看和俯拍时都能读到同一个小白点。
+ const eyePaint=new T.MeshBasicMaterial({vertexColors:true})
+ eyePaint.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 eyeN;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+   '#include <begin_vertex>\n eyeN=normalMatrix*normal;')
+  shader.fragmentShader='varying vec3 eyeN;\n'+shader.fragmentShader.replace('#include <color_fragment>',
+   '#include <color_fragment>\n float spot=1.-smoothstep(.213,.347,length(normalize(eyeN).xy-vec2(-.295,.389)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,1.,.985),spot);')
+ }
  const coat=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,transparent:true,opacity:.86}),
-  hull=batch(coat),inside=batch(paintActor),
-  face=batch(new T.MeshBasicMaterial({vertexColors:true})),motion=[]
+  hull=batch(coat),inside=batch(paintActor),face=batch(eyePaint),motion=[]
  paint(coat,true)
  // 共用头胸甲的基准，独立的触须、步足在末节摆动。
  function limb(parent=0){
@@ -2260,11 +2408,9 @@ function shrimpArt(length){
  inside.oval(0,0,0,-12,7.7,7.2,13.2,band)
  inside.loft(0,[[0,3,-35,0],[0,3,-29,.93,.73],[0,4,-24,1.5,2.1],[0,7,-13,1,2.7],[0,8,-7,0]],6,(n,j)=>j===1?toe:band)
  for(let s of [-1,1]){
-  // 双眼的高光是小几何面，光源再暗也能看见。
+  // 眼柄与眼球共用头部骨架。
   inside.loft(0,[[4*s,1,-21,2],[7*s,4,-24,1.7],[8.6*s,5.5,-25,1.9]],8,pale)
   face.oval(0,8.55*s,5.4,-25.5,3.12,3.33,3,black,14)
-  face.oval(0,8.55*s-.8,6.96,-27.84,.79,.78,.54,glint,8)
-  face.oval(0,8.55*s+.56,6.47,-28.27,.31,.31,.26,glint,6)
   let a=limb();feelers.push({s,i:a})
   inside.loft(a,[[3*s,-1,-22,1.5],[5*s,-1,-28,1.1],[10*s,0,-34,.74,.74,.05],
    [18*s,3,-40,.56,.56,.14],[27*s,6,-44,.49,.49,.36],[36*s,7,-44,.44,.44,.63],
@@ -2275,9 +2421,14 @@ function shrimpArt(length){
   for(let n=0;n<5;n++){
    let i=limb(),z=-21+n*4.7,e=(n-2)*3
    legs.push({s,n,i})
+   // 只有前两对长足越过油管两侧。其余三对压在上半圈，
+   // 不把脚尖绕到管底的深度算进地面支撑高度。
+   const arc=n<2?[[5,-4,1.4],[14,-1,1.5],[33,-10,1.48],[45,-33,1.38],[43,-61,1],[38,-71,0]]:
+    [[5,-4,1.2],[10,-4,1.1],[19,-6,1],[30,-16,.93],[34,-26,.77],[36,-31,0]]
+   const hooks=arc.map(([x,y,r],k)=>[s*x,y,z+e*.44*k,r])
    inside.loft(i,[[s*5,-4,z,1.1],[s*8,-6,z+e*.32,1,1,.18],[s*12,-5,z+e*.64,.76,.76,.32],
     [s*(14+n*.32),-9.7,z+e*1.36,.68,.68,.88],[s*(14.5+n*.29),-11.2,z+e*1.81,.39,.39,1],
-    [s*14,-11.5,z+e*1.94,0,0,1]],6,(k,j)=>k<3?pale:j%2?tip:toe,Z)
+    [s*14,-11.5,z+e*1.94,0,0,1]],6,(k,j)=>k<3?pale:j%2?tip:toe,Z,hooks)
   }
  }
  // 六片叠甲，青色铰接线和珠白边。腹肢朝后掠过。
@@ -2310,15 +2461,27 @@ function shrimpArt(length){
  steam.setAttribute('position',ps);steam.setAttribute('color',new T.Float32BufferAttribute(rgba,4));steam.setIndex(idx)
  let vapor=new T.Mesh(steam,new T.MeshBasicMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,vertexColors:true}))
  vapor.frustumCulled=false;vapor.renderOrder=2;root.add(vapor)
- root.animate=(t,heat,charge,air,crawl,struggle=0)=>{
+ root.animate=(t,heat,charge,air,crawl,struggle=0,brace=0,lean=0,tuck=0,reach=0)=>{
   let h=clamp(heat/S.maxHeat),pink=smooth(h,.09,.56),red=smooth(h,.51,.96),
    q=clamp(charge),curl=air?1:0,wave=sin(t*26)*struggle,
    bend=(.29*h*h+.076*q)*(1-curl),sway=(crawl?.06:.014)+.19*struggle
-  coat.opacity=.69+.307*pink
+  coat.opacity=.886+.111*pink
   let spine=V(0,11.5,-5),u=V()
   for(let i=0;i<=7;i++){
    let pitch=air?-.69+.624*i+.04*sin(27*t-i):[0,-.02,-.014,.02,.095,.213,.157,-.165][i]+q*(i-2.36)*.166+.077*wave*i
    let yaw=bend*(i-.71)+sway*sin(18*t-.51*i)*(.18+i*.14)
+   if(brace){
+    pitch=mix(pitch,[0,-.226,-.468,-.648,-.763,-.872,-1.24,-1.64][i],brace)
+    yaw*=1-.906*brace
+   }
+   if(lean){
+    yaw+=lean*(1.52*smooth(i,0,6)-.139)
+    pitch-=abs(lean)*.232*smooth(i,2,6)
+   }
+   if(tuck){
+    pitch=mix(pitch,[-.113,0,-.21,-.56,-.95,-1.43,-1.86,-2.29][i],tuck)
+    yaw+=.227*tuck*sin(i*.56+t*11.3)
+   }
    bones[i].makeRotationFromEuler(new T.Euler(pitch,yaw,wave*.3,'YXZ')).setPosition(spine)
    if(i>0&&i<7)spine.add(u.set(0,0,1).transformDirection(bones[i]).multiplyScalar(5.5))
   }
@@ -2326,14 +2489,16 @@ function shrimpArt(length){
   for(let {i,n,s} of legs){
    let gait=t*(crawl?35:5)+n*1.9+s*1.51,m=air||crawl?1:.084
    motion[i].set(-s*(curl*5+q*1.8),m*max(0,3*sin(gait))+curl*5+q*.8,m*3.8*cos(gait))
+   if(s*reach<0&&n<2)motion[i].addScaledVector(V(s*23,-5,-4),abs(reach))
   }
   for(let {i,s} of feelers){
    let pulse=t*(crawl?9:4)+s
    motion[i].set(s*(cos(pulse)*3-14*curl-4*q),sin(pulse)*4+4*wave,6*sin(.8*pulse)+16*curl)
+   if(brace)motion[i].lerp(V(-s*14,14+sin(31*t)*1.8,46),brace)
   }
   let floor=Infinity
-  for(let update of groups)floor=min(floor,update(pink,red,heat))
-  body.position.y=-floor
+  for(let update of groups)floor=min(floor,update(pink,red,heat,brace))
+  body.position.y=brace?1.65*sin(PI*brace)-1.74*brace:-floor
   vapor.visible=heat>S.vapor
   if(vapor.visible){
    vapor.material.opacity=.5+.48*red
@@ -2569,6 +2734,7 @@ function boarding(p){
 }
 function assistedHop(p,target){
  const [x,y]=target,h=max(y-p.y+.079,S.climbRise),g=p.gravity
+ run6.boardHop=y===.28?1:y===.58?2:3
  const t=sqrt(2*h/g)+sqrt(2*(h+p.y-y)/g)
  let v=hypot(x-p.x,CART.z-p.z)/t,vy=sqrt(2*g*h)
  p.yaw=atan2(x-p.x,CART.z-p.z)
@@ -2598,14 +2764,15 @@ function nearOil(p){
  return !run6.flood&&!run6.crossed&&p.rail&&!p.air&&inPipe(p)&&p.x<HEAD.x+.83&&p.z<oilStart
 }
 function enterOil(p){
- run6.balance={lean:0,velocity:0,age:0,phase:0,taps:0,flash:0,flick:0,warning:false,coast:false}
+ if(run6.rescue)Object.assign(run6.rescue,{taps:0,latest:null,progress:0,back:null})
+ run6.balance={lean:0,hold:0,brace:0,velocity:0,age:0,phase:0,taps:0,flash:0,flick:0,warning:false,coast:false}
  Object.assign(p,{x:HEAD.x,y:S.pipeY,z:oilStart,yaw:0,rail:true,v:0,vy:0,turning:0,
   air:false,auto:false,crawling:true,load:-1,queued:false,idle:0,late:0,buffer:0,power:0,chain:0})
  sound('oilSlide')
 }
 // 只响应按下的边沿。即使一次点按在两帧之间完成，也能完整保留这一下甩尾。
 function tapOil(b,side){
- if(b.coast)return
+ if(b.coast||b.hold>0)return
  b.age=max(b.age,O.ready)
  if(b.velocity*side<0)b.velocity*=1-O.brake
  b.velocity+=side*O.tap
@@ -2613,6 +2780,11 @@ function tapOil(b,side){
  sound(side<0?'oilLeft':'oilRight')
 }
 function oilCue(b){
+ if(b.hold>0)return ''
+ if(run6.rescue&&b===run6.balance){
+  const cue=rescueCue(run6.rescue,b,prawn)
+  if(cue!==null)return cue
+ }
  const forecast=b.lean+b.velocity*O.anticipate
  return forecast>O.prompt?'A':forecast<-O.prompt?'D':''
 }
@@ -2632,18 +2804,34 @@ function balanceTick(p,dt,input){
   }
   return
  }
+ if(gripRail(b,dt)){
+  p.x=HEAD.x-clamp(b.lean,-1,1)*O.width*.5
+  p.v=0;p.crawling=false
+  return
+ }
+ if(q.rescue&&stepBack(q.rescue,b,p,dt)){
+  p.x=HEAD.x-b.lean*O.width*.5
+  return
+ }
+ p.crawling=true
  if(b.age<O.ready)return
  if(options.help&&b.flash<=0&&oilCue(b))tapOil(b,oilCue(b)==='A'?-1:1)
  const t=b.age-O.ready,u=clamp((p.z-oilStart)/(oilEnd-oilStart))
  // 油流由慢变急。按键只改变瞬时速度，之后由惯性和管壁坡度决定去向。
  b.phase+=2*PI*dt*mix(1/O.period,1/O.endPeriod,u)
  const flow=sin(b.phase+.60+.37*sin(t*4.5))+O.ripple*sin(t*12+.40)+.09
- const drift=O.drift*.67*(1+u*O.ramp)*flow
- b.velocity+=(O.slope*b.lean+drift-O.drag*b.velocity)*dt
+ const reach=rescueSide(q.rescue,p)
+ const drift=O.drift*.67*(1+u*O.ramp)*flow*(reach?.33:q.rescue?.82:1)
+ b.velocity+=((reach?.34:1)*O.slope*b.lean+drift-O.drag*b.velocity)*dt
  b.lean+=b.velocity*dt
  p.x=HEAD.x-clamp(b.lean,-1,1)*O.width*.5
- p.v=input.KeyW?O.fast:O.slow;p.z+=p.v*dt
+ p.v=(input.KeyW?O.fast:O.slow)*(reach?.663:1);p.z+=p.v*dt
  if(abs(b.lean)>=1){oilFall(p,b.lean);return}
+ if(q.rescue){
+  const event=rescueStep(q.rescue,b,p,dt,time)
+  if(event==='rescued')sound('pan',S.notes[q.rescue.saved+1])
+  else if(event==='missed')sound('oilEdge')
+ }
  if(abs(b.lean)>=O.danger&&!b.warning){b.warning=true;sound('oilEdge')}
  if(abs(b.lean)<O.prompt)b.warning=false
  if(p.z>=oilEnd){
@@ -2652,6 +2840,7 @@ function balanceTick(p,dt,input){
 }
 function oilFall(p,lean){
  const q=run6,sign=lean>0?1:-1
+ if(q.rescue){q.rescue.falls++;q.rescue.progress=0;q.rescue.latest=null}
  // 甩出管壁后落向炉前过道，依旧使用虾本身的重力和实体碰撞。
  const end=pt(HEAD.x-sign*O.fallSide,clamp(p.z+.16,1.98,2.46)),duration=sqrt(2*p.y/p.gravity)
  q.balance=null;q.crossed=false;q.grace=0;q.slip={end,sign,landed:null}
@@ -3021,8 +3210,23 @@ class Shrimp{
   this.mesh.position.set(this.x,this.y,this.z)
   let tremble=this.heat>=S.tremor&&this.load>=0?sin(t*53)*S.wobble*radian:0
   const slide=run6.phase==='pour'?clamp((run6.clock-S.pourAt)/S.pourTime):0
-  this.mesh.rotation.set(0,this.bearing+tremble,-1.26*smooth(slide,0,.58)*(1-smooth(slide,.52,.752)),'ZXY')
-  this.mesh.animate(t,this.heat,max(0,this.load),this.air,this.crawling)
+  const roll=slide?-basinFrame(slide).tip*(1-smooth(slide,.622,.91)):0
+  this.mesh.rotation.set(0,this.bearing+tremble,roll,'ZXY')
+  const balance=run6.balance
+  const counter=balance?clamp((balance.lean+.109*balance.velocity)*(1-(balance.brace||0)),-1,1):0
+  let tuck=0
+  if(run6.phase==='wok'&&!run6.flip){
+   const age=time-S.pourAt-S.pourTime
+   const snap=smooth(age,0,.052)*(1-smooth(age,.085,.292))
+   const hop=clamp((age-.046)/.198),charge=max(0,this.load)
+   this.mesh.position.y+=.039*4*hop*(1-hop)
+   const hot=smooth(age,.116,.344)*(1-smooth(run6.clock,S.flipBeat-.287,S.flipBeat))
+   const twitch=.5+.5*sin(run6.clock*(11+.079*this.heat))
+   tuck=max(snap,hot*(.129+.211*twitch+charge*(.347+.203*twitch)))
+  }
+  const side=balance?rescueSide(run6.rescue,this):0
+  const reach=side?side*smooth(side*balance.lean,.053,.301):0
+  this.mesh.animate(t,this.heat,max(0,this.load),this.air,this.crawling,0,balance?.brace||0,counter,tuck,reach)
   if(run6.balance){
    const b=run6.balance
    const flick=b.flick*(b.flash/O.flash)**2
@@ -3038,6 +3242,34 @@ const prawn=new Shrimp({...shrimpRoom,minPlate:min(...plates.map(p=>p.y-p.r))-.0
  twitch(){sound('flick',.26)},
  ring(q,count){panRack.flash(q.index,time);sound('pan',S.notes[q.index],q)}
 })
+// 盆、握柄、虾脚共用同一刚体变换。先把盆抽出相邻两口锅的间隙，
+// 过锅沿再旋腕。倒完按原路收回，虾已经落锅时仍能看见手在放盆。
+function basinFrame(u){
+ const draw=smooth(u,0,.183)*(1-smooth(u,.37,.585))
+ const carry=smooth(u,.334,.579)
+ return {
+  x:mix(BASIN.x,WOK.x-.214,carry),
+  y:mix(BASIN.y,1.37,smooth(u,.131,.47)),
+  z:mix(BASIN.z,WOK.z+.092,carry)+.187*draw,
+  tip:1.226*smooth(u,.371,.64)
+ }
+}
+function pourPrawn(p,u){
+ const bowl=basinFrame(u),slide=smooth(u,.464,.728),drop=clamp((u-.728)/.272)
+ const x=.222*slide,y=.01+.13*smooth(slide,.475,.91)
+ const c=cos(bowl.tip),s=sin(bowl.tip)
+ p.x=mix(bowl.x+x*c+y*s,WOK.x,drop)
+ p.y=mix(bowl.y+y*c-x*s,WOK.y,drop*drop)
+ p.z=mix(bowl.z-.082,WOK.z,drop)
+}
+// 手腕先向下压，锅沿随即抬起。虾离开油面后自己走抛物线。
+function wokFrame(off){
+ const wind=smooth(off,-.37,-.092)*(1-smooth(off,-.092,.028))
+ const lift=smooth(off,-.026,.122)*(1-smooth(off,.146,.51))
+ const settle=smooth(off,.47,.566)*(1-smooth(off,.57,.697))
+ return {wind,lift,tip:.093*wind-.291*lift+.027*settle,
+  y:.008*wind+.098*lift+.002*settle,z:-.041*wind+.086*lift-.012*settle}
+}
 // 炒锅、配虾盆与笊篱的局部原点都在内底，柄朝 +Z，独立于灶台和角色动画。
 function makeWokKit(){
  const wok=new T.Group(),bowl=new T.Group(),net=new T.Group(),
@@ -3085,7 +3317,7 @@ function makeWokKit(){
    }
   }
   // 油边的葱段、干椒、姜丝和细小油珠
-  for(let i=0;i<28;i++){
+  for(let i=0;i<19;i++){
    let a=i*2.4,r=.083+.042*(.5+.5*sin(i*4.375)),x=r*sin(a),z=r*cos(a),
     y=.0017+max(0,r-.1)*.15
    if(i%4===0){
@@ -3101,36 +3333,36 @@ function makeWokKit(){
     rod(x,y+.002,z,x+.01*cos(i),y+.005,z+.018*sin(i),.0041,i%3?0x5b922e:0x8dc746,7)
    }
   }
-  for(let i=0;i<57;i++){
+  for(let i=0;i<14;i++){
    let a=2.27*i,r=.109+.017*sin(i*3.81),w=.0008+.0018*(.5+.5*sin(5.11*i))
    ell(r*sin(a),max(.0005,(r-.1)*.15),r*cos(a),w,w*.75,w,i%3?0xad7328:0xffdc83)
   }
- }))
+ },paintActor))
  const oil=pieces(()=>{
-  cyl(0,-.00068,0,.111,.102,.00132,0x7a470c,40)
-  for(let i=0;i<7;i++)ell(.086*sin(i*2),-.00006,.085*cos(i*2),.002,.00032,.009,0xe2a443,2*i)
- },new T.MeshPhongMaterial({vertexColors:true,flatShading:true,specular:0xffdb82,shininess:34,transparent:true,opacity:.74}))
+  cyl(0,-.00068,0,.111,.102,.00132,0x80421e,40)
+  for(let i=0;i<5;i++)ell(.087*sin(i*2),-.00006,.085*cos(i*2),.002,.00032,.009,0xe2a443,2*i)
+ },paintActor)
  oil.castShadow=false;wok.add(oil)
 
  // 不锈钢配菜盆的圈足、两道冲压线和卷边。
  bowl.add(pieces(()=>{
   spin([[0,-.004],[.146,-.004],[.163,.001],[.176,.012],[.197,.071],[.205,.098],[.203,.101]],slate,36)
-  spin([[.203,.101],[.199,.098],[.189,.063],[.171,.014],[.161,.004],[.145,0],[0,0]],0x8fa7ad,36)
+  spin([[.203,.101],[.199,.098],[.189,.063],[.171,.014],[.161,.004],[.145,0]],0x8fa7ad,36)
+  spin([[.145,0],[0,0]],0x57757d,36)
   hoop(.204,.1,.005,tin,36);hoop(.205,.103,.002,rim,36)
   for(let i=0;i<2;i++)hoop(.193+i*.003,.062+.009*i,.002,tin,36)
   hoop(.134,-.004,.0028,iron,36)
   // Swing handle fixed to the near rim. Hand and bar use the same local frame.
   for(let end of [-.132,.044])rod(end,.069,Math.sqrt(.193**2-end**2),end,.069,.277,.0074,slate)
   rod(-.137,.069,.277,.049,.069,.277,.019,tin)
- }))
+ },paintActor))
  const stock=bowl.stock=new T.Group()
  bowl.add(stock)
  // 盆中小虾沿不同曲率的脊线一次烘焙。负 Z 方向给玩家和触须留空。
  const pile=[
-  [-.112,-.06,.33],[-.081,-.023,-.28],[.088,-.058,-.42],[.113,.001,.84],
-  [-.053,.047,.51],[-.103,.057,-.23],[.065,.032,.58],[.064,.09,1.55],
-  [.012,.012,1.63],[-.038,.102,1.27],[.003,.072,.29],[-.018,.035,-.88,.012],
-  [.05,.015,1.39,.012],[-.072,.055,-.97,.012],[.024,.097,1.97,.011]]
+  [-.111,-.057,.33],[-.074,-.014,-.53],[.098,.003,.68],
+  [-.053,.047,.51],[-.103,.052,-.23],[.056,.041,.58],[.06,.098,1.55],
+  [.002,.009,1.63],[-.038,.102,1.27]]
  function shrimp(data,index,outer){
   let [x,z,y,h=0]=data,F=sin(y),B=cos(y),scale=.00084+.00009*cos(index*2.1)
   const p=(u,v,w)=>[x+scale*(u*B+w*F),h+scale*v,z+scale*(w*B-u*F)],
@@ -3138,7 +3370,10 @@ function makeWokKit(){
    line=(a,b,r,c)=>rod(...p(...a),...p(...b),r*scale,c,5),
    sea=index%2?0x61969c:0x719588,pearl=0xcce0cc
   if(outer)e(0,10,-15,9.3,8.6,15,sea)
-  else e(0,9,-15,7.4,7,13,0x386063)
+  else{
+   e(0,9,-15,7.4,7,13,0x386063)
+   e(1,0,-5,11,.62,25,0x3b545d)
+  }
   for(let s of [-1,1]){
    if(!outer){
     e(s*7,14,-26,2.67,2.6,2.52,0x0d1a21)
@@ -3161,10 +3396,45 @@ function makeWokKit(){
    e(u+7*sin(a),4,w+7*cos(a),3.6,1.29,8,j?0x538484:0x9eab87,a)
   }
  }
- stock.add(pieces(()=>pile.forEach((row,i)=>shrimp(row,i,false)),enamel))
- let shells=pieces(()=>pile.forEach((row,i)=>shrimp(row,i,true)),new T.MeshPhongMaterial({vertexColors:true,flatShading:true,
-  specular:0x4c5554,shininess:46,transparent:true,opacity:.68}))
- shells.castShadow=false;stock.add(shells)
+ // 各只虾先后滑到下沿，沿盆壁叠起，在收盆时散回盆底。
+ // 内层和虾壳各保留一次绘制，按顶点区间平移，静止时不上传。
+ const bank=[
+  [.117,-.027,.018],[.108,.011,.005],[.149,.007,.022],
+  [.104,.051,.002],[.096,.082,.006],[.136,.044,.026],[.113,.092,.032],
+  [.124,.006,.041],[.094,.071,.019]]
+ const batches=[]
+ for(let outer of [false,true]){
+  const ranges=[]
+  const mat=outer?new T.MeshPhongMaterial({vertexColors:true,flatShading:true,
+   specular:0x4c5554,shininess:46,transparent:true,opacity:.68}):enamel
+  const m=pieces(()=>pile.forEach((row,i)=>{
+   const start=pos.length
+   shrimp(row,i,outer)
+   ranges.push([start,pos.length])
+  }),mat)
+  const attr=m.geometry.attributes.position
+  attr.setUsage(T.DynamicDrawUsage)
+  m.geometry.boundingSphere=new T.Sphere(V(),.234)
+  batches.push({ranges,attr,base:attr.array.slice()})
+  m.castShadow=!outer;stock.add(m)
+ }
+ let lastSlide=null
+ stock.slide=age=>{
+  const u=1+age/S.pourTime,key=age>=.34||u<.423?null:age
+  if(key===lastSlide)return
+  lastSlide=key
+  for(let i=0;i<pile.length;i++){
+   const [x,z]=pile[i],[endX,endZ,endY]=bank[i],lag=i%3*.018
+   const push=smooth(u,.423+lag,.695+lag-x*.51)*(1-smooth(age,.056+lag,.296+lag))
+   const dx=(endX+.011-x)*push,dz=(endZ-z)*push,dy=endY*smooth(push,.58,1)
+   for(const {ranges,attr,base} of batches){
+    for(let j=ranges[i][0];j<ranges[i][1];j+=3){
+     attr.array[j]=base[j]+dx;attr.array[j+1]=base[j+1]+dy;attr.array[j+2]=base[j+2]+dz
+    }
+    attr.needsUpdate=true
+   }
+  }
+ }
 
  // 不铺底片，笊篱的网眼是真正的空隙。用同心环与拱形经线模拟金属编网。
  net.add(pieces(()=>{
@@ -3573,8 +3843,8 @@ function makeGreasySpan(x,from,to,h,width){
  filmGeo.setIndex(faces)
  filmGeo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
  filmGeo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- const clock={value:0},film=new T.Mesh(filmGeo,new T.ShaderMaterial({
-  uniforms:{clock},
+ const clock={value:0},contact={value:V(0,-1,0)},film=new T.Mesh(filmGeo,new T.ShaderMaterial({
+  uniforms:{clock,contact},
   vertexShader:`
    varying vec2 coord;
    void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
@@ -3582,6 +3852,7 @@ function makeGreasySpan(x,from,to,h,width){
   fragmentShader:`
    varying vec2 coord;
    uniform float clock;
+   uniform vec3 contact;
    void main(){
     float z=coord.y-clock*.104, u=coord.x+.046*sin(z*32.+clock*.6)+.018*cos(z*64.);
     float stripe=abs(u);
@@ -3594,6 +3865,10 @@ function makeGreasySpan(x,from,to,h,width){
     oil+=reflected*line*(.20+.82*smoothstep(-.5,.6,pool));
     float spark=1.-smoothstep(.026,.060,abs(u-.18-.32*sin(27.*z)));
     oil+=vec3(.94,.85,.47)*spark*smoothstep(.72,.95,sin(z*53.+.5));
+    vec2 d=vec2(coord.x-contact.x,coord.y-contact.y);
+    float belly=1.-smoothstep(.12,1.,length(d*vec2(2.77,21.)));
+    float feet=1.-smoothstep(.19,1.,length(vec2((abs(d.x)-.63)*2.1,(d.y+.026)*43.)));
+    oil*=1.-.56*belly-.52*contact.z*feet;
     gl_FragColor=vec4(oil,1.);
     #include <colorspace_fragment>
    }
@@ -3601,7 +3876,11 @@ function makeGreasySpan(x,from,to,h,width){
  }))
  root.add(film)
  root.traverse(m=>{if(m.isMesh)m.layers.enable(1)})
- root.animate=t=>{clock.value=t}
+ root.animate=t=>{
+  clock.value=t
+  if(run6.balance)contact.value.set((fish.x-x)/r,fish.z-from,run6.balance.brace||0)
+  else contact.value.y=-1
+ }
  return root
 }
 // 七号桌最后一跳。杯底、杯口和水面共用落点坐标。
@@ -3659,6 +3938,14 @@ function makeSecondKitchen(){
  const root=new T.Group(),Q=PI/2,bright=0xffd985,brass=0xd68b48,blue=0x294756,cold=0x8dc3c9,steel6=0x66909a
  let {wok,bowl,net}=makeWokKit(),coach=makeExpressCart(),water=makeDeluge()
  const [x,z]=S.bulb,[u,v]=S.liftAt,Ht=S.pipeY
+ // 玻璃泡炸裂，簧座回缩，让出从喷淋头向餐车跃出的通道。
+ const nozzle=pieces(()=>{
+  cyl(x,2.906,z,.047,.047,.19,steel6)
+  cyl(x,2.808,z,.097,.084,.047,brass)
+  for(let a=0;a<2*PI;a+=PI/3)rod(x+.074*cos(a),2.796,z+.074*sin(a),x+.049*cos(a),2.682,z+.049*sin(a),.006,brass)
+  cyl(x,2.671,z,.084,.092,.017,bright,16)
+ })
+ root.add(nozzle)
  const metal=pieces(()=>{
   let a=(west+east)/2,w=east-west
   box(a,2.105,.39,w,.35,.78,blue)
@@ -3682,28 +3969,26 @@ function makeSecondKitchen(){
   for(let i=-3;i<=3;i++)box(u+i*.083,1.805,.779,.063,.016,.16,blue)
   for(let dx of [-.136,0,.136]){
    let col=dx?steel6:brass
-   rod(x,Ht-.09,v+dx,u,Ht-.09,v+dx,.082,col,12)
+   rod(x,Ht-.09,v+dx,u-.286,Ht-.09,v+dx,.082,col,12)
    rod(x+dx,Ht-.09,oilEnd,x+dx,Ht-.09,z,.082,col,12)
   }
-  for(let d=.14;d<u-x-.21;d+=.39){
+  for(let d=.377;d<u-x-.21;d+=.39){
    box(u-d,Ht-.016,v,.027,.029,.44,cold)
    for(let sign of [-1,1])box(u-d,Ht+.001,v+sign*.047,.034,.004,.128,bright,sign*.79)
   }
-  for(let [x,z,r] of [[u,v,.342],[S.bulb[0],S.bulb[1],.31]]){
-   cyl(x,Ht-.048,z,r,r,.094,blue,16)
-   ring3(x,Ht-.005,z,r-.018,.01,bright,Q)
-  }
+  // 蒸汽出口是真正的通孔，管道在法兰处截止。虾升起时不需要把管壁擦掉。
+  const collar=[[.342,-.094],[.342,-.002],[.238,-.002],[.238,-.094],[.342,-.094]]
+  put(new T.LatheGeometry(collar.map(row=>new T.Vector2(...row)),32),u,Ht,v,blue)
+  ring3(u,Ht-.011,v,.32,.009,bright,Q,0,0,32)
+  ring3(u,Ht-.009,v,.242,.008,cold,Q,0,0,32)
+  cyl(x,Ht-.048,z,.31,.31,.094,blue,16)
+  ring3(x,Ht-.005,z,.292,.01,bright,Q)
   for(let j=oilEnd;j<z-.26;j+=.068)box(x,Ht-.004,j,.404,.008,.058,j<z-.5?0xeb8343:0xf5b64b)
   for(let i=0;i<3;i++){
    let p=5.4+.9*i
    box(p,.071,.817,.8,.102,.018,blue)
    for(let j=0;j<13;j++)box(p-.345+j*.057,.074,.83,.029,.067,.008,brass)
   }
-  // 喷头的玻璃泡位于管托上方，虾可以碰到它的下端。
-  cyl(x,2.906,z,.047,.047,.19,steel6)
-  cyl(x,2.808,z,.097,.084,.047,brass)
-  for(let a=0;a<2*PI;a+=PI/3)rod(x+.074*cos(a),2.796,z+.074*sin(a),x+.049*cos(a),2.682,z+.049*sin(a),.006,brass)
-  cyl(x,2.671,z,.084,.092,.017,bright,16)
   let b=mid(G.pass)
   for(let i=0;i<10;i++){
    let j=i*2.399,r=.040+.009*i
@@ -3736,6 +4021,16 @@ function makeSecondKitchen(){
   }
  })
  const teacup=makeTeacup();root.add(teacup)
+ // 两扇活动风门在虾越过顶面后才从法兰下方合拢。
+ const shutters=[-1,1].map(side=>{
+  const gate=pieces(()=>{
+   put(new T.CylinderGeometry(.242,.242,.009,32,1,false,side<0?PI:0,PI),0,-.009,0,0x4d707b)
+   box(side*.004,-.003,0,.008,.004,.471,cold)
+   for(let i=-2;i<=2;i++)box(side*.097,-.003,.059*i,.105,.002,.012,blue)
+  },paintActor)
+  root.add(gate)
+  return {gate,side}
+ })
  const oil=makeGreasySpan(x,oilStart,oilEnd,Ht,O.width)
  root.add(metal,oil,coach,wok,bowl,net);scene.add(root);root.visible=false
  let lamp=new T.MeshBasicMaterial({color:0xff4235})
@@ -3747,6 +4042,10 @@ function makeSecondKitchen(){
   m.rotation.x=-Q;root.add(m);return m
  }
  const contact=ring(.22,.243,0xff582e),target=ring(.19,.206,0xffce61)
+ const splashRings=[ring(.923,1,0xffd879),ring(.946,1,0xffb954)]
+ const sputter=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0xffcf72}),9)
+ sputter.frustumCulled=false
+ wok.add(...splashRings,sputter)
  const warning=ring(.04,S.netRange,0xff661c,.45,S.netArc*radian)
  const edge=ring(S.netRange-.025,S.netRange,0xffe081,.95,S.netArc*radian)
  warning.material.depthTest=edge.material.depthTest=false;warning.renderOrder=6;edge.renderOrder=7
@@ -3772,16 +4071,32 @@ function makeSecondKitchen(){
  root.add(steam,waves)
  const haze=new T.Mesh(new T.PlaneGeometry(3.85,1.20),new T.MeshBasicMaterial({color:0xff7738,transparent:true,opacity:.14,depthWrite:false}))
  haze.rotation.x=-Q;haze.position.set(5.98,.003,1.435);root.add(haze)
+ let rescueRig
  return {root,wok,bowl,net,coach,water,update(t){
   let q=run6,p=prawn,live=shrimpMode&&state!=='menu',wet=live&&q.flood
   root.visible=live;fishHot.visible=!live;otherHot.visible=live
   water.update(t,wet?t-q.wetAt:-1)
+  nozzle.position.y=wet?.225*smooth(t-q.wetAt,0,.122)-.019*smooth(t-q.wetAt,.122,.239):0
+  if(rescueRig)rescueRig.root.visible=!!(live&&q.rescue)
   if(!live)return
+  if(q.rescue&&!rescueRig){
+   rescueRig=makeRescueRig({pieces,put,box,rod,cyl,ell,ring3,paintActor,shrimpArt,S,x:HEAD.x,y:S.pipeY,tea:TEA})
+   root.add(rescueRig.root)
+  }
+  if(q.rescue)rescueRig.animate(q,p,t)
   teacup.animate(q,t);oil.animate(t)
+  const open=p.lift||!p.rail&&!q.crossed&&!wet?1:smooth(p.liftLock,.371,.663)
+  for(const {gate,side} of shutters){
+   gate.position.set(u,Ht-.032*open,v)
+   gate.scale.x=1-.998*open
+   gate.position.x+=side*.239*open
+   gate.visible=open<.996
+  }
   let f=q.fire,fl=f===2
   haze.visible=waves.visible=steam.visible=flame.visible=bulb.visible=!wet
   for(let m of steamPuffs)m.visible=!wet
   flame.material.color.set(f===1?0xfff0a1:fl?0xff7336:0x42ccff)
+  flame.material.opacity=preToss()?.38:.87
   // The warning still colours the burners and waves on the floor. The
   // burner jets remain underneath the vessels instead of piercing the pans.
   flame.scale.y=(fl?.948:f?.79:.692)*(1+.056*sin(t*28))
@@ -3810,15 +4125,34 @@ function makeSecondKitchen(){
    let a=(.54*t+i/6)%1
    m.position.set(5.94+a*1.65,.027,2.34-a*.65);m.rotation.y=1.95;m.material.opacity=.91*sin(PI*a)
   }
-  let w=q.phase==='wok',off=q.clock-S.flipBeat
-  let flick=w&&off>-.22&&off<.34?sin(PI*(off+.22)/.56):0
-  wok.position.copy(WOK);wok.position.z+=.063*flick;wok.position.y+=.045*flick
-  wok.rotation.x=w?-.228*flick:0
-  bowl.position.copy(BASIN);bowl.rotation.set(0,0,0);bowl.stock.visible=true
-  if(q.phase==='pour'){
-   let a=clamp((q.clock-S.pourAt)/S.pourTime),k=smooth(a,0,.58)*(1-smooth(a,.8,1))
-   bowl.position.lerp(V(WOK.x-.16,1.31,WOK.z+.09),k);bowl.rotation.z=-1.26*k
+  const off=q.phase==='wok'?q.clock-S.flipBeat:wokRelease()?q.clock-S.flipBeat+S.netGrace-q.grace:-1
+  const flick=wokFrame(off)
+  wok.position.copy(WOK);wok.position.z+=flick.z;wok.position.y+=flick.y
+  wok.rotation.x=flick.tip
+  const age=t-S.pourAt-S.pourTime
+  // 入锅的两圈油纹相差一拍，琥珀色的油珠先弹起再落回锅底。
+  const landing=q.phase==='wok'&&age>=0&&age<.552
+  for(const [i,r] of splashRings.entries()){
+   const phase=(age-.11*i)/.442
+   r.visible=landing&&phase>=0&&phase<1
+   if(!r.visible)continue
+   r.position.y=.0016+.00042*i
+   r.scale.setScalar(.022+.088*(1-(1-phase)**2))
+   r.material.opacity=.91*(1-phase)
   }
+  sputter.visible=landing&&age<.354
+  if(sputter.visible)for(let i=0;i<9;i++){
+   const u=clamp((age-.008*(i%3))/(.228+.039*(i%4))),angle=i*2.402
+   const r=.019+u*(.058+.012*(i%3)),w=.00314*(1-u*u)
+   temp.position.set(sin(angle)*r,(.112+.033*(i%4))*u*(1-u),cos(angle)*r)
+   temp.scale.set(w,w*1.66,w);temp.updateMatrix()
+   sputter.setMatrixAt(i,temp.matrix);sputter.instanceMatrix.needsUpdate=true
+  }
+  const basinTime=q.phase==='pour'||q.phase==='wok'&&age<.35?
+   min(.756,1+age/S.pourTime)*(1-smooth(age,-.244*S.pourTime,.35)):0
+  const pos=basinFrame(basinTime)
+  bowl.position.set(pos.x,pos.y,pos.z);bowl.rotation.set(0,0,-pos.tip)
+  bowl.stock.slide(age)
   let roll=S.cartTravel*smooth(q.ride/S.rideTime,0,.54)
   coach.position.set(CART.x+roll,0,CART.z);coach.animate(t,roll,q.served)
   const j=chefs[1],b=q.net
@@ -3896,15 +4230,15 @@ function articulatedHand(s,skin){
   if(handle){
    // Curl fingertips around a 4 cm shaft, as distinct from the much broader
    // hold used to lift a fish. The palm, wrist seam and upper digits stay fixed.
-   const a=smooth(-p.y,37,145)*handle
-   p.z-=a*(p.z>0?41:1)
-   p.y+=max(0,-p.y-29)*.528*handle
+   const a=smooth(-p.y,9,117)*handle
+   p.z*=1-.28*handle-.19*a
+   p.y+=max(0,-p.y-25)*.51*handle
   }
   if(!attr){points.push(p.x,p.y,p.z);rgb.push(c.r*b,c.g*b,c.b*b)}
   else attr.setXYZ(index,p.x,p.y,p.z)
   return index++
  }
- // 共用掌骨曲线，手指合成一个清楚的轮廓，只让食指独立弯曲。
+ // 指根并成一个掌面，错开四根手指的轮廓和收拢时刻。
  function loft(rows,N,thumb=false){
   const start=index
   for(let i=0;i<rows.length;i++){
@@ -3925,17 +4259,19 @@ function articulatedHand(s,skin){
   let c=clamp(curl),wrap=tool?smooth(c,.2,.78):0
   if(c===last&&wrap===handle)return
   index=0;last=c;handle=wrap
-  loft([[-83,0,0],[-75,34,28],[-62,44,30],[-35,55,30],[-9,68,32],[18,70,29],[39,67,21],[53,54,16],[57,0,0]]
+  loft([[-83,0,0],[-75,33,28],[-62,43,31],[-35,51,30],[-9,59,30],[18,60,27],[39,56,21],[52,48,14],[57,0,0]]
    .map(([z,w,h])=>[V(0,2,z),w,h]),12)
-  for(let n=0;n<2;n++){
-   const q=smooth(c,.05*n,.89+.08*n),x=n?17:-43,w=n?2.38:1
-   const rows=[[16,0,14,0,1],[31,-1,32,-5,19],[49,-2,50,-18,20],
-    [74,-5,56,-48,18.5],[99,-10,56,-75,18],[124,-16,50,-104,17],
-    [142,-20,41,-125,16.5],[153,-23,28,-136,15],[158,-24,19,-140,12],[163,-25,10,-143,1]]
+  for(let n=0;n<4;n++){
+   const q=smooth(c,.036*n,.84+.049*n),x=[-42,-13,15,41][n],w=[.89,.92,.866,.751][n]
+   const rows=[[16,0,14,0,1],[31,-1,32,-5,20],[49,-2,48,-18,19],
+    [69,-5,55,-46,17.5],[89,-8,53,-69,17],[111,-12,49,-94,16.5],
+    [128,-16,44,-112,16],[143,-20,34,-130,15],[152,-22,17,-143,14],
+    [158,-24,-1,-147,12],[163,-25,-15,-145,0]]
    loft(rows.map(([a,b,z,y,r],i)=>{
-    let t=i/(rows.length-1),f=smooth(t,.32,1),k=q-.43*f*q*(1-q)
-    return [V(x+(n?6:-17)*(1-q)*t+(n?-10:1)*f,mix(b,y+(n?10:0)*f,k),
-     mix(a-(n?9:0)*t,z+(n?12:0)*f,k)+.195*t*a*sin(k*PI)),r*w*(n&&i===8?1.2:1),r*.94]
+    let t=i/(rows.length-1),f=smooth(t,.31,1),k=q-.43*f*q*(1-q)
+    const knuckle=sin(PI*t)*k*(1-handle)
+    return [V(x+(n-1.5)*9*(1-q)*t+(1.5-n)*6*f*k+knuckle*8,mix(b,y+[1,-3,2,14][n]*f,k),
+     mix(a-[4,0,8,27][n]*t,z+[2,-3,6,22][n]*f,k)+.195*t*a*sin(k*PI)),r*w,r*.94]
    }),12)
   }
   // 拇指先外展，再从手腕一侧对握。
@@ -3959,6 +4295,7 @@ let grip=null
 // 抓捕只设一个局部握点。鱼的中段、掌心和手腕共用同一坐标系。
 function bindFish(j){
  const p=fish,a=j.attack,F=dir(j.yaw),low=!!a.low
+ const posed=shrimpMode?{yaw:p.yaw,roll:0}:boardPose(p,j)
  const center=V(p.x,p.y+.036,p.z),out=center.clone()
  if(low){
   out.set(a.edge.x-F.x*.295,.092,a.edge.z-F.z*.295)
@@ -3969,7 +4306,7 @@ function bindFish(j){
    out.x=clamp(v.x,.19,X-.19);out.z=clamp(v.z,.19,Z-.19)
   }
  }
- grip={age:0,impulse:0,start:center,out,top:max(C.heldHeight,p.y+.355),low,origin:p.y,angle:p.yaw+.37*clamp(p.idle/C.still),
+ grip={age:0,impulse:0,start:center,out,top:max(C.heldHeight,p.y+.355),low,origin:p.y,angle:posed.yaw,roll:posed.roll,
    offset:0,vel:0,rot:new T.Quaternion(),arm:0,wave:0,center:center.clone(),focus:center.clone(),curl:0,rise:0,retreat:0}
  Object.assign(p,{load:-1,v:0,vy:0,stun:0,air:false,wait:0,idle:0})
  for(let b of chefs)if(b!==j&&b.attack){b.lastPalm=b.attack;b.attack=null;b.lock=C.retry;b.retract=.32}
@@ -3982,17 +4319,33 @@ function holdTick(dt){
  g.rise=smooth(t-low*C.pullTime,C.gripClose,C.gripClose+C.liftTime)
  g.curl=smooth(t,0,C.gripClose)
  g.wave=t*PI*2*C.wriggleHz+.46*sin(8*t)
+ // 尾扇先抽动，手腕跟着回弹，肩膀和另一只手再闪开。两次惊跳之间留出停顿。
+ const beat=t-low*C.pullTime
+ const jolt=(delay,hold)=>{
+  const z=(beat-.368-delay)%.924
+  return smooth(z,0,.115)*(1-smooth(z,hold,hold+.237))
+ }
+ g.strain=.175+.825*max(jolt(0,.232),clamp(g.impulse))
+ g.recoil=jolt(.097,.266)*g.rise
+ g.flinch=jolt(.18,.304)*g.rise
+ g.peek=jolt(.241,.293)*g.rise
+ // 第一次摊掌，第二次被尾扇甩到胡须、缩脖护帽，最后试图用空手托住鱼尾。
+ g.sprayAge=beat-1.353
+ g.duck=shrimpMode?0:smooth(g.sprayAge,.148,.356)*(1-smooth(g.sprayAge,.417,.729))
+ g.cup=shrimpMode?0:smooth(beat,2.12,2.429)*(1-smooth(beat,2.685,2.94))
+ if(!shrimpMode&&beat>1.19){g.flinch*=.176;g.peek*=.172}
  // 鱼尾的冲量喂给有惯性的腕部，连续按键会放大反冲
- let force=(sin(g.wave)+.45*sin(g.wave*.54))*(1+g.impulse*.61)
+ let force=(sin(g.wave)+.45*sin(g.wave*.54))*(1+g.impulse*.61)*g.strain
  g.vel+=(force*46-735*g.offset-28*g.vel)*dt
  g.offset=clamp(g.offset+g.vel*dt,-.112,.112)
  g.arm=C.wristSwing/.054*g.offset*g.curl*(.22+.78*g.rise)
- let lean=g.arm,gain=g.curl*(.13+.87*g.rise)
+ let lean=g.arm,gain=g.curl*(.13+.87*g.rise)*g.strain
  g.center.lerpVectors(g.start,g.out,low?pulled:g.rise)
  g.retreat=low?smooth(pulled,0,1)*.338:0
  if(low)g.center.addScaledVector(V(dir0.z,0,-dir0.x),.113*g.rise)
  let base=low?mix(g.origin,0,smooth(t,0,C.gripClose)):g.origin
  g.center.y=mix(base+.036+.058*smooth(t,0,C.gripClose*.72),g.top,g.rise)
+ g.center.y+=.033*abs(sin(g.roll))*(1-smooth(g.curl,0,.81))
  g.focus.copy(g.center)
  g.center.addScaledVector(V(dir0.z,0,-dir0.x),lean)
  g.center.y+=gain*(.023*sin(g.wave*.54)-.013*sin(g.wave))
@@ -4004,13 +4357,14 @@ function holdTick(dt){
    else{g.center.x=g.focus.x=g.start.x;g.center.z=g.focus.z=g.start.z}
   }
  }
- g.rot.setFromEuler(new T.Euler(-.19*g.rise+.16*gain*sin(g.wave),j.yaw+lean*2.8,.19*gain*sin(g.wave-.7)+lean,'YXZ'))
+ g.rot.setFromEuler(new T.Euler(-.384*g.rise+.112*gain*sin(g.wave),j.yaw+lean*1.93+.147*g.rise,
+  -.081*g.rise+.074*gain*sin(g.wave-.7)+lean-.097*g.recoil,'YXZ'))
  // 鱼的物理坐标跟着手移动，挣脱从此处起跳
  p.x=g.center.x;p.z=g.center.z;p.y=max(base,g.center.y-.044)
 }
 function heldPose(hand){
  let g=grip,q=g.curl
- hand.position.copy(V(0,.084,0).applyQuaternion(g.rot).add(g.center))
+ hand.position.copy(V(-.014*q,.081,0).applyQuaternion(g.rot).add(g.center))
  hand.quaternion.copy(g.rot);hand.pose(q)
  let m=fish.mesh
  if(shrimpMode){
@@ -4021,7 +4375,7 @@ function heldPose(hand){
  m.position.copy(g.center)
  m.quaternion.copy(g.rot).multiply(new T.Quaternion().setFromAxisAngle(V(0,1,0),PI/2))
  if(q<1)m.quaternion.slerp(new T.Quaternion().setFromAxisAngle(V(0,1,0),g.angle),1-smooth(q,0,.71))
- m.pose(time,0,.86,fish.wet/C.max,q*(1.53+.053*sin(g.wave)),1,g.wave,.39+.61*g.rise)
+ m.pose(time,0,.86,fish.wet/C.max,mix(g.roll,1.43+.053*sin(g.wave),q),1,g.wave,.18+.82*g.rise*g.strain)
 }
 // 在随机方向中优先选能落到地面、避开厨师和台面器皿的一条弧线。
 function escapeYaw(){
@@ -4043,7 +4397,8 @@ function escapeYaw(){
  return best
 }
 function dropFish(j){
- j.release={p:grip.center.clone(),q:grip.rot.clone(),prone:grip.low?1-grip.rise:0,retreat:grip.retreat}
+ j.release={p:grip.center.clone(),q:grip.rot.clone(),prone:grip.low?1-grip.rise:0,retreat:grip.retreat,
+  rise:grip.rise,flinch:grip.flinch,peek:grip.peek}
  j.daze=C.daze;j.attack=null;j.retract=min(C.daze,C.crawlRise);j.lock=C.retry
 }
 function lowPoint(q,p,side){
@@ -4140,16 +4495,22 @@ class Cook{
    pattern([[477,0,0,68],[489,42,48,58],[530,77,82,36],[627,101,99,22],[682,91,85,21],[690,0]],skin,10)
    cyl(0,.684,.008,.119,.111,.098,white,16)
    if(id){
+    // 高帽师傅把头发束在帽后。两人的轮廓从背后也能辨认。
+    ell(0,.574,-.105,.078,.068,.065,0x392b28)
+    cyl(0,.645,.008,.117,.114,.015,apron,16)
     cyl(0,.8,.008,.115,.118,.171,white,18)
     cyl(0,.868,.008,.12,.124,.032,white,18)
    }else{
+    for(let s of [-1,1]){
+     put(new T.SphereGeometry(1,12,7).scale(.039,.018,.017),s*.031,.544,.115,0x34292a,s*.23,-s*.29)
+    }
     pattern([[700,89],[754,163],[818,171],[878,112],[900,42],[902,0]],white,10)
     for(let i=0;i<5;i++)ell(.106*sin(i*PI*.4),.795,.106*cos(i*PI*.4),.093,.099,.094,white)
    }
   })
   this.skirt=mesh(()=>{
    pattern([[-270,0],[-270,273,199,29],[-120,243,186,21],[-14,232,181,7],[95,210,180,14],[99,0]],(i,j)=>j%4===1?trim:apron,16)
-   pattern([[57,228,194,9],[109,220,184,15]],trim)
+   pattern([[53,226,191,9],[58,239,202,11],[111,238,202,16],[114,210,174,16]],trim,16)
    for(let i=0;i<2;i++){
     let x=-.091+i*.047,y=-.056-i*.022,z=.228+i*.01
     box(x,y,z,.049,.301,.022,white,.12,0,-.2)
@@ -4177,13 +4538,14 @@ class Cook{
    }),
    hand:makeHand(s,skin)}
   })
-  this.foot=flat(0,0x062437,.54);this.shadow=flat(0,0x071729);this.ring=flat(.946,0xff4b25,1,true)
+  this.foot=flat(0,0x062437,.54);this.shadow=flat(0,0x071729);this.ring=flat(.961,0xff4b25)
   this.ring.renderOrder=6
   this.reset()
  }
  reset(){
   Object.assign(this,this.id?path[0]:home,{yaw:this.id?PI/2:PI,mode:0,trip:0,index:1,wait:0,lock:0,react:0,next:null,step:null,attack:null,lastPalm:null,retract:0,release:null,poseLow:0,lost:0,scan:0,nav:0,side:0,daze:0})
-  this.limbs.forEach(l=>l.pos=this.shoePos(l.s,0))
+  this.lure=null;this.poseStamp=null
+  this.limbs.forEach(l=>{l.pos=this.shoePos(l.s,0);l.pole=null})
  }
  shoePos(s,w){
   let {x,z}=dir(this.yaw);return pt(this.x+s*.112*z+w*x,this.z-s*.112*x+w*z)
@@ -4308,7 +4670,37 @@ inspect(q,dt){
   if(this.daze>0){this.daze-=dt;return}
   if(this.attack){if(holder!==this)this.palm(dt);return}
   if(holder)return
-  if(this.react>0){this.react-=dt;return}
+  if(this.lure&&!this.soaked&&!this.dodge){
+   const e=this.lure
+   if(time-e.at<.139)return
+   if(time-e.at<3.117){
+    this.yaw+=clamp(diff(angle(this,e)-this.yaw),-4.61*dt,4.61*dt)
+    return
+   }
+   this.lure=null
+   for(const l of this.limbs)l.pos=this.shoePos(l.s,0)
+   this.mode=0;this.suspect(e)
+  }
+  if(this.react>0){
+   this.react-=dt
+   if(this.dodge){
+    const r=this.dodge,slide=smooth(time-r.start,.246,.553)
+    this.x=r.x+slide*r.dx;this.z=r.z+slide*r.dz
+    if(this.react<=0){
+     for(const l of this.limbs)l.pos=this.shoePos(l.s,0)
+     this.dodge=null
+    }
+   }
+   if(this.soaked){
+    const v=dir(this.yaw),r=this.soaked,back=wipePose(time-r.start).back*r.retreat
+    this.x=r.x-v.x*back;this.z=r.z-v.z*back
+    if(this.react<=0){
+     for(const l of this.limbs)l.pos=this.shoePos(l.s,0)
+     this.soaked=null
+    }
+   }
+   return
+  }
   if(this.retract>0)return
   if(shrimpMode&&this.id&&!run6.flood&&inPipe(fish)&&!run6.crossed){
    const stoveFront=pt(HEAD.x+.94,2.14)
@@ -4371,18 +4763,63 @@ inspect(q,dt){
   this.walk(target,dt,this.mode===2?C.chase:C.walk)
  }
 draw(){
-  let {x,z,yaw,attack:a,step:s}=this,k=C.height/1.8,v=dir(yaw),w=this.id?.84:1
+  let {x,z,yaw,attack:a,step:s}=this,k=C.height/1.8,w=this.id?.84:1
+  const afterToss=this.id&&shrimpMode?wokRelease():0
+  if(afterToss){
+   x=mix(x,COOK.x,afterToss);z=mix(z,COOK.z,afterToss)
+   yaw+=diff(angle(COOK,WOK)-yaw)*afterToss
+  }
+  const elapsed=this.poseStamp===null||state==='menu'?1:max(0,time-this.poseStamp)
+  // 寻路会在过角时瞬间改向，肩髋留出转身的时间。
+  if(this.poseStamp!==null&&elapsed<.27)yaw=this.poseYaw+clamp(diff(yaw-this.poseYaw),-12*elapsed,12*elapsed)
+  this.poseYaw=yaw;this.poseStamp=time
+  const v=dir(yaw)
   if(a)this.lastPalm=a
+  const wet=this.soaked,rinse=wet?wipePose(time-wet.start):null
   let holding=holder===this,g=holding?grip:null,p=a||this.lastPalm
   let recoil=!a&&this.retract?clamp(this.retract/(this.release?min(C.daze,C.crawlRise):p?.low?C.crawlRise:.28)):0
   let u=a?clamp(a.t/(a.duration||C.wind)):0
-  const low=!!p?.low,prone=low?(holding?1-g.rise:a?smooth(u,0,.49):this.release?this.release.prone*recoil:smooth(recoil,0,.68)):0
-  let reach=holding?1:a?u*u:recoil,sink=reach*clamp(1-(holding?g.focus.y:p?.y||0)/(.89*k)),
-  phase=s?s.t/C.step:0,bob=sin(phase*PI),sway=s?cos(phase*PI)*s.l.s:0,
+  const low=!!p?.low,prone=low?(holding?1-g.rise:wet?smooth(wet.u,0,.49)*rinse.reach:a?smooth(u,0,.49):this.release?this.release.prone*recoil:smooth(recoil,0,.68)):0
+  const swing=a&&!low&&!holding?smooth(u,.35,.988):0
+  let reach=holding?1:wet?(low?wet.u**2:smooth(wet.u,.35,.988))*rinse.reach:a?low?u*u:swing:recoil,sink=reach*clamp(1-(holding?g.focus.y:p?.y||0)/(.89*k)),
+  phase=s?s.t/C.step:0,bob=sin(phase*PI)*(1-afterToss),sway=s?bob*s.l.s*.86:0,
   daze=this.daze>0?sin(time*18)*.09:0,feedback=g?g.arm:0,
   tilt=.042+sink*.96+reach*.23+(this.mode===2?.115:0)+daze,
   pivot=V(x,.9*k,z).addScaledVector(V(v.x,0,v.z),sink*.034*k)
   pivot.y+=k*(.006*sin(time*3)+.024*bob-.419*sink-.035*reach)
+  // 远处的扑空要跨出髋部。手先停在半空，膝和肩先于掌心下沉。
+  const chasePoint=g?.focus||this.release?.p||p
+  let lunge=0,peek=0
+  if(chasePoint&&!low&&reach){
+   const d=dist(this,chasePoint)
+   lunge=clamp(d-.79*k,0,.43*k)*reach
+   if(lunge){
+    const along=lunge/d
+    pivot.x+=(chasePoint.x-x)*along-.34*lunge*v.z
+    pivot.z+=(chasePoint.z-z)*along+.34*lunge*v.x
+    pivot.y-=.096*lunge
+   }
+  }
+  const recover=this.release?smooth(recoil,.34,1):0
+  const flinch=g?.flinch||this.release?.flinch*recover||0
+  if(holding||recover){
+   peek=holding?g.rise:this.release.rise*recover
+   tilt-=.167*peek+.138*flinch
+   pivot.y+=.044*peek+.031*flinch
+  }else if(a?.hit){
+   const wait=a.t-a.duration
+   peek=smooth(wait,.09,.26)*(1-smooth(wait,.33,C.stay))
+   tilt-=.079*peek
+  }
+  if(wet){
+   tilt+=-.342*rinse.shock+.117*rinse.wipe
+   pivot.y+=.043*rinse.shock-.06*rinse.wipe
+   sway+=.76*rinse.shock-.58*rinse.wipe
+  }
+  if(g?.duck){
+   pivot.y-=.069*g.duck
+   tilt+=.144*g.duck;sway-=1.26*g.duck
+  }
   if(shrimpMode&&run6.flood&&state!=='menu'){
    tilt+=.28*sin(time*5.1+this.id);sway+=2.4*cos(time*4.8)
   }
@@ -4397,39 +4834,110 @@ draw(){
   // 收肘时髋部后移，给挣扎中的鱼留出与胸口的间距
   let withdraw=g?g.retreat:this.release?recoil*this.release.retreat:0
   pivot.addScaledVector(V(v.x,0,v.z),-withdraw)
-  if(shrimpMode&&this.id&&preToss()&&state!=='menu'){
+  if(shrimpMode&&this.id&&(preToss()||afterToss)&&state!=='menu'){
    // Pick the near lip of the bowl up with a lean from the hips. The fingers
    // close before it leaves the counter, then ease off after setting it down.
    const lean=pourWeight()
    tilt+=lean*.277
    pivot.x-=lean*.047;pivot.z-=lean*.058;pivot.y-=lean*.031
+   if(run6.phase==='wok'||afterToss){
+    const {wind,lift}=wokFrame(run6.clock-S.flipBeat+(afterToss?S.netGrace-run6.grace:0))
+    tilt+=.119*wind-.14*lift
+    pivot.y+=.037*lift-.047*wind;pivot.z+=.053*lift-.038*wind
+   }
+  }
+  const hearAt=this.lure&&!a&&!holding&&!recoil&&!wet&&!this.dodge?time-this.lure.at:-1
+  const startledByDuck=smooth(hearAt,.309,.499)*(1-smooth(hearAt,.518,.794))
+  const listen=smooth(hearAt,.552,1.032)*(1-smooth(hearAt,1.86,2.477))
+  const crouch=listen*(this.lure?(.44+.56*smooth(dist(this,this.lure),.527,1.014)):0)
+  if(hearAt>0){
+    tilt+=.716*crouch-.227*startledByDuck
+    pivot.y-=.231*crouch-.046*startledByDuck
+    pivot.addScaledVector(V(v.x,0,v.z),-.112*crouch)
   }
   this.body.position.copy(pivot)
-  this.body.rotation.set(mix(tilt,1.618,prone),yaw-.15*sway-.2*reach*(1-prone)+feedback*.95,.05*sway-.12*reach*(1-prone)-feedback*.8,'YXZ')
+  this.body.rotation.set(mix(tilt,1.618,prone),yaw-.15*sway-.2*reach*(1-prone)+feedback*.95-.116*flinch,
+    .05*sway-.12*reach*(1-prone)-feedback*.8+.16*flinch,'YXZ')
   this.skirt.position.copy(pivot);this.skirt.rotation.set(mix(-.27*sink,1.46,prone),yaw+.076*sway,.03*sway,'YXZ')
+  if(peek)this.skirt.quaternion.slerp(this.body.quaternion,peek)
   this.head.quaternion.copy(this.body.quaternion)
   let neck=V(0,.486,0)
   this.head.position.copy(this.body.localToWorld(neck.clone()))
-  this.head.rotateX(mix(.13+.12*(this.mode===2)-sink*.43+daze,-1.16,prone))
-  this.head.rotateY(this.mode===1?.17*sin(time*3):daze-.31*prone)
+  const startled=g?.peek||this.release?.peek*recover||0
+  this.head.rotateX(mix(.13+.12*(this.mode===2)-sink*.43+daze+.09*peek-.17*startled,-1.16,prone))
+  this.head.rotateY(this.mode===1?.17*sin(time*3):daze-.31*prone+.32*peek)
+  this.head.rotateZ((holding||recover?-.147:.24)*peek+.269*startled)
+  if(g?.duck){
+   this.head.rotateX(.279*g.duck);this.head.rotateY(.421*g.duck)
+   this.head.rotateZ(-.37*g.duck)
+  }
+  if(wet){
+   this.head.rotateX(-.37*rinse.shock+.136*rinse.wipe)
+   this.head.rotateZ(.336*rinse.shock-.222*rinse.wipe)
+   this.head.rotateY(-.47*rinse.shield+.295*rinse.sweep*rinse.wipe)
+   this.head.rotateX(.267*rinse.settle)
+   this.head.rotateY(.184*rinse.settle)
+  }
+  if(hearAt>0){
+   this.head.rotateX(.241*listen-.07*crouch-.146*startledByDuck)
+   this.head.rotateY(-.347*listen+.155*startledByDuck)
+   this.head.rotateZ(.445*listen-.189*startledByDuck+.107*listen*sin(8*hearAt))
+  }
+  if(afterToss){
+   const glance=smooth(S.netGrace-run6.grace,0,.269)*afterToss
+   this.head.rotateX(-.92*glance);this.head.rotateY(-.86*glance)
+  }
   this.head.position.sub(neck.multiplyScalar(k).applyQuaternion(this.head.quaternion))
   this.foot.visible=!!s
   if(s)mark(this.foot,s,.024,C.sole)
-  this.shadow.visible=this.ring.visible=!!a&&!a.hit&&!holding
+  const ghost=wet?1-smooth(time-wet.start,.066,.166):0
+  this.shadow.visible=this.ring.visible=!!a&&!a.hit&&!holding||ghost>0
   if(this.shadow.visible){
-   let R=mix(C.radius,a.limit||C.catch,u)
-   mark(this.shadow,a,a.y+(shrimpMode?.003:.023),R);mark(this.ring,a,a.y+(shrimpMode?.004:.026),R)
-   this.shadow.material.opacity=.26+.62*u;this.ring.material.color.set(a.t<a.follow?0xffbd35:0xff4125)
+   const hit=a||this.lastPalm,phase=wet?wet.u:u
+   let R=mix(C.radius,hit.limit||C.catch,phase)
+   mark(this.shadow,hit,hit.y+(shrimpMode?.003:.023),R);mark(this.ring,hit,hit.y+(shrimpMode?.004:.026),R)
+   this.shadow.material.opacity=(.167+.439*phase)*(wet?ghost:1)
+   this.ring.material.opacity=(.632+.32*smooth(phase,.335,.81))*(wet?ghost:1)
+   this.ring.material.color.set(hit.t<hit.follow?0xffbd35:0xff4125)
   }
-  const bend=(start,end,normal,len)=>{
+  const bend=(start,end,normal,len,arm)=>{
    let axis=end.clone().sub(start).normalize()
    normal.addScaledVector(axis,-axis.dot(normal)).normalize()
+   if(arm){
+    // 抬手护脸时，肩腕连线会越过肘部方向。沿上一帧的法向转过去，避免肘翻面。
+    const pole=arm.pole
+    if(pole&&elapsed<.19){
+     pole.addScaledVector(axis,-axis.dot(pole)).normalize()
+     if(pole.lengthSq()>.5){
+      const theta=atan2(axis.dot(pole.clone().cross(normal)),pole.dot(normal))
+      normal.copy(pole.applyAxisAngle(axis,clamp(theta,-14*elapsed,14*elapsed)))
+     }
+    }
+    arm.pole=normal
+   }
    return start.clone().lerp(end,.5).addScaledVector(normal,sqrt(max(.0009,(k*len)**2-start.distanceToSquared(end)*.25)))
   }
   for(let l of this.limbs){
    let side=l.s,dx=side*v.z,dz=-side*v.x,o=l.pos,t=s&&s.l===l?phase:0,
    stride=(1-cos(t*PI))*.5,up=sin(t*PI),shoe=l.shoe
    shoe.position.set(mix(o.x,s?s.x:o.x,stride),.103*k*up,mix(o.z,s?s.z:o.z,stride))
+   if(afterToss)shoe.position.lerp(V(COOK.x+dx*.112,0,COOK.z+dz*.112),afterToss)
+   if(wet){
+    const start=side===1?.358:.573,step=smooth(time-wet.start,start,start+.252)
+    shoe.position.lerp(V(x+dx*.112,0,z+dz*.112),step)
+    shoe.position.y+=.085*sin(PI*step)
+   }
+   if(this.dodge){
+    const step=smooth(time-this.dodge.start,side>0?.206:.463,side>0?.477:.72)
+    shoe.position.lerp(V(x+dx*.112,0,z+dz*.112),step)
+    shoe.position.y+=.061*sin(PI*step)
+   }
+   if(hearAt>0){
+    const start=side===1?.23:.515
+    const w=smooth(hearAt,start,start+.28)
+    shoe.position.lerp(V(x+dx*.112,0,z+dz*.112),w)
+    shoe.position.y+=.08*sin(PI*w)
+   }
    if(prone){
     let foot=V(x-v.x*.96+dx*.212,.183,z-v.z*.96+dz*.212)
     let room=1
@@ -4469,57 +4977,236 @@ draw(){
      hand.lerp(wrist,prone)
      l.hand.rotation.set(pitch*(1-prone),yaw-.17*(1-slide),0,'YXZ')
     }else{
-     let weight=a?clamp(u*5):recoil,startY=hand.y
+     let weight=a?smooth(u,0,.275):recoil,startY=hand.y
      let y=p.y+.055
-     if(!p.hit&&!hidden(fish)&&dist(fish,p)<C.catch+.11)y=max(y,fish.y+.121)
-     hand.lerp(V(p.x,y,p.z),a?clamp(u*1.38):reach)
-     if(a)hand.y=mix(startY,mix(1.73*k,y,u*u),sin(weight*PI/2))
-     pitch*=1-weight;turn=yaw+diff(atan2(hand.x-shoulder.x,hand.z-shoulder.z)-yaw)*weight
+     if(!p.hit&&!hidden(fish))y+=max(0,fish.y+.117-y)*(1-smooth(dist(fish,p),p.limit||C.catch,(p.limit||C.catch)+.16))
+     const extend=a?smooth(u,.296,.918):reach
+     hand.lerp(V(p.x,y,p.z),extend)
+     if(a){
+      const lift=1.635*k+.052*k*sin(PI*smooth(u,.19,.565))
+      const sweep=.19*k*weight*(1-smooth(u,.545,.94))
+      hand.x+=dx*sweep;hand.z+=dz*sweep
+      hand.y=mix(startY,mix(lift,y,smooth(u,.554,1)),weight)
+      curl=.317*weight*(1-smooth(u,.49,.789))+.37*peek
+     }
+     pitch*=1-weight;turn=yaw+diff(atan2(hand.x-shoulder.x,hand.z-shoulder.z)-yaw)*weight*(1-.82*extend)
      l.hand.rotation.set(pitch,turn,0,'YXZ')
     }
    }else{
     if(prone)hand.lerp(V(x+.33*v.x+.32*dx,.051,z+.33*v.z+.32*dz),prone)
-    l.hand.rotation.set(pitch*(1-prone),turn,0,'YXZ')
+    if(flinch)hand.lerp(V(x+v.x*.223+dx*.374,1.158*k,z+v.z*.223+dz*.374),flinch)
+    l.hand.rotation.set(mix(pitch*(1-prone),-1.226,flinch),turn-.44*flinch,.224*flinch,'YXZ')
+    if(g?.duck){
+     hand.lerp(this.head.localToWorld(V(-.177,.672,.104)),g.duck)
+     const arc=sin(PI*g.duck)
+     hand.x+=(.233*dx+.127*v.x)*arc
+     hand.z+=(.233*dz+.127*v.z)*arc
+     l.hand.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-1.26,yaw+.72,-.576,'YXZ')),g.duck)
+     curl=.318*g.duck
+    }
+    if(g?.cup){
+     hand.lerp(V(-.151,-.135,-.026).applyQuaternion(g.rot).add(g.center),g.cup)
+     const catchTail=g.rot.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0,.37,PI,'YXZ')))
+     l.hand.quaternion.slerp(catchTail,g.cup)
+     curl=.21*g.cup
+    }
+   }
+   if(wet){
+    const {reach,shock,shield,wipe,sweep}=rinse
+    const saved=wet.hands[side>0?1:0]
+    hand.lerp(saved.p,reach)
+    l.hand.quaternion.slerp(saved.q,reach)
+    if(side>0&&!low){
+     const age=time-wet.start
+     const dip=smooth(age,0,.126)*(1-smooth(age,.126,.239))
+     const dodge=smooth(age,.096,.267)*(1-smooth(age,.336,.544))
+     hand.y-=min(.083,max(0,hand.y-this.lastPalm.y-.119))*dip
+     hand.x+=dx*.226*dodge;hand.z+=dz*.226*dodge
+     hand.y+=.087*dodge
+    }
+    const open=side<0?shield:shock
+    if(open){
+     const outer=shoulder.clone().add(V(dx*.263+v.x*.26,.071,dz*.263+v.z*.26))
+     hand.lerp(outer,open)
+     l.hand.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-1.326,yaw-side*.39,.461*side,'YXZ')),open)
+    }
+    if(side>0&&wipe){
+     const cheek=this.head.localToWorld(V(.014+.201*sweep,.598-.052*sweep,.173))
+     hand.lerp(cheek,wipe)
+     l.hand.quaternion.slerp(new T.Quaternion().setFromEuler(new T.Euler(-.011,yaw-1.81,1.47,'YXZ')),wipe)
+     curl=.157*wipe
+    }
    }
    let mount=hand6(this,side)
    if(mount){
-    const alpha=side>0&&preToss()?pourWeight():1
-    hand.lerp(mount,alpha)
-    const gripYaw=side<0?-PI/2:preToss()?PI:stage6.net.rotation.y+PI/2
-    const grasp=new T.Quaternion().setFromEuler(new T.Euler(side===1?.112:.03,gripYaw,
-       side<0?-.322+stage6.wok.rotation.x:preToss()?-stage6.bowl.rotation.z:0,'YXZ'))
-    l.hand.quaternion.slerp(grasp,alpha)
-    curl=.876*alpha
+    const alpha=side>0&&preToss()?pourWeight():afterToss?1-smooth(S.netGrace-run6.grace,.082,.319):1
+    hand.lerp(mount.point,alpha)
+    l.hand.quaternion.slerp(mount.rotation,alpha)
+    curl=.994*smooth(alpha,.47,.974)
    }
    if(shrimpMode&&run6.flood&&state!=='menu'){
     // Short steps and flailing arms, without lengthening the forearm.
     hand.copy(shoulder).add(V(dx*.369+v.x*(.225+.162*sin(4*time+side)),.023+side*.271*sin(time*5),dz*.369+v.z*(.225+.162*sin(4*time+side))))
     l.hand.rotation.set(-.459*side*sin(time*5),yaw+side*.81,0,'YXZ')
    }
+   if(hearAt>0){
+     if(startledByDuck){
+       hand.addScaledVector(V(.228*dx,.263,.228*dz),startledByDuck)
+       l.hand.rotateX(-.692*startledByDuck)
+     }
+     if(listen>0){
+       const q=side<0?this.head.localToWorld(V(-.218,.533,.021)):
+         this.body.localToWorld(V(.384,-.051,.327))
+       hand.lerp(q,listen)
+       const reachToEar=new T.Quaternion().setFromEuler(new T.Euler(side<0?-.717:.887,yaw+side*.717,side*.529,'YXZ'))
+       l.hand.quaternion.slerp(reachToEar,listen);curl+=.241*listen
+     }
+   }
    if(!holding||side!==1)l.hand.pose(curl,!!mount)
-   let wrist=l.hand.localToWorld(V(0,0,-.064)),
-   elbow=bend(shoulder,wrist,V(dx*.68-v.x,-.38,dz*.68-v.z),.322)
+   let wrist=l.hand.localToWorld(V(0,0,-.064))
+   if(!mount&&!(holding&&side===1)&&!prone){
+    const delta=wrist.clone().sub(shoulder),length=delta.length()
+    if(length>.653*k){
+     delta.multiplyScalar(.653*k/length-1)
+     wrist.add(delta);hand.add(delta)
+    }
+   }
+   const lifted=holding&&side===1?g.rise*(.74+g.offset):0
+   const wing=side===1&&!low&&!shrimpMode?(holding?1-g.rise:wet?smooth(wet.u,.331,.73)*rinse.reach:a?smooth(u,.331,.73):0):0
+   const flare=.68+2.36*wing,behind=1-.92*wing
+   let elbow=bend(shoulder,wrist,V(dx*flare-v.x*behind,-.38+lifted+.786*wing,dz*flare-v.z*behind),.322,l)
    if(prone){
     let joint=shoulder.clone().lerp(wrist,.44)
     joint.y=.119;joint.x+=dx*.102;joint.z+=dz*.102
     elbow.lerp(joint,prone)
    }
-   if(holding&&side===1)elbow.addScaledVector(V(dx,.36,dz),g.offset*.32)
    link(l.sleeve,shoulder,elbow);link(l.arm,elbow,wrist)
   }
   if(this.release&&!recoil)this.release=null
  }
 }
 const chefs=[new Cook(0),new Cook(1)],volume=d=>1/(1+d*d*.27)
+const tailSpray=makeTailSpray(scene)
+let splash=null
+function resetFishSplash(){
+ splash=null;tailSpray.clear()
+ for(const j of chefs)j.soaked=j.dodge=null
+}
+function fishSplash(){
+ if(state!=='play'||stage||shrimpMode||holder||fish.air||fish.stun>0||fish.wait>0)return 0
+ const active=chefs.filter(j=>j.attack&&!j.attack.hit)
+ const side=active.length&&sin(angle(fish,active[0])-fish.yaw)<0?-1:1
+ const yaw=boardPose(fish).yaw,back=dir(yaw+side*.614)
+ const from=V(fish.x-.127*back.x,fish.y+.047,fish.z-.127*back.z)
+ const targets=[]
+ for(const j of active){
+  // 保留取消瞬间的握姿，让飞出的水抵达脸颊后厨师才退开。
+  j.draw()
+  const a=j.attack,v=dir(j.yaw),end=pt(j.x-v.x*.229,j.z-v.z*.229)
+  let space=1
+  for(const fence of fences)space=min(space,hit(j,end,fence,.174))
+  const struck={start:time,face:j.head.localToWorld(V(0,.574,.122)),x:j.x,z:j.z,
+   retreat:.229*clamp(space-.046),u:clamp(a.t/a.duration),
+   hands:j.limbs.map(l=>({p:l.hand.position.clone(),q:l.hand.quaternion.clone()}))}
+  targets.push(struck)
+  j.soaked=struck;j.lastPalm=a;j.attack=j.step=j.next=null
+  j.nav=j.retract=0;j.release=null;j.react=1.654;j.lock=max(j.lock,1.941)
+ }
+ // 旁边的厨师先停步躲水，等同伴擦到脸颊才补位。
+ if(targets.length)for(const j of chefs)if(!j.attack&&!j.soaked&&dist(fish,j)<1.89){
+  const side=dir(angle(targets[0],j)),end=pt(j.x+.348*side.x,j.z+.348*side.z)
+  let room=1
+  for(const fence of fences)room=min(room,hit(j,end,fence,.185))
+  const move=.348*clamp(room-.08)
+  j.dodge={start:time,x:j.x,z:j.z,dx:move*side.x,dz:move*side.z}
+  j.react=max(j.react,1.027);j.lock=max(j.lock,1.242)
+ }
+ splash={start:time,from,ground:fish.y,low:under(fish),side,targets,yaw}
+ fish.idle=0
+ return active.length?2:1
+}
 const menu=$('#menu'),hud=$('#hud'),end=$('#end'),info=$('#info'),hint=$('#hint'),dead=$('#dead'),struggle=$('#struggle')
 const dishes=C.dishes.map(([k,...row])=>[G[k],...row])
 let state='menu',keys={},time=0,ticket,holder,count,remaining,progress,need,dish,shake=0,known,tip=0,note='',until=0,heading=0,aim=0
 // 同一时刻只更新一道菜。切换菜单保留几何体，不保留上一局的输入与碰撞状态。
 let invitation=false,closing=false,relay=null
+let night=false,nightInvited=false
+const returns=dishBook()
+let trays=null,pranks=false,pendingSpray=null
+function washDay(on){
+ if(pranks===on)return
+ pranks=on
+ if(on&&!trays)trays=dishTubs(scene,returns)
+ if(trays)trays.root.visible=on
+ // Keep the bucket at the end of fences: the camera and the cooks share it.
+ for(const {block} of returns.entries)for(const set of [solids,fences]){
+   if(on)set.unshift(block)
+   else set.splice(set.indexOf(block),1)
+ }
+}
+function duckTarget(){
+ if(!pranks)return null
+ const e=returns.target(fish)
+ if(!e)return null
+ // A counter, wall or leg between the tail and the tub must stop the jet.
+ for(const q of solids){
+   if(q===e.block||q[4]<=fish.y+.03||q[5]>.51||inside(fish,q))continue
+   if(hit(fish,e,q,.007)<1)return null
+ }
+ return e
+}
+function waitForDish(){
+ if(!pranks||holder||fish.stun||!(fish.wait||fish.air))return false
+ const tub=returns.nearest(fish)
+ if(!tub||fish.air&&(fish.vy>=0||fish.y>.381)||dist(fish,tub)>1.73)return false
+ pendingSpray={tub,end:time+.432}
+ return true
+}
+function springTail(){
+ const job=pendingSpray
+ if(!job)return
+ if(time>job.end||holder||fish.stun||!pranks||job.tub.at!==null){pendingSpray=null;return}
+ if(fish.wait||fish.air)return
+ pendingSpray=null
+ if(duckTarget()===job.tub)tryMove()
+}
+function squeak(e){
+ sound('rubberDuck',e.i,e)
+ fish.wet=C.max
+}
+function listen(e){
+ // Hold on the tail flick. The sound reaches the cook before the duck pops.
+ for(const j of chefs)if(dist(j,e)<5.81&&!j.attack){
+   j.lure=e;j.nav=0;j.next=null;j.lock=max(j.lock,.42)
+ }
+}
 let selected=0,nextCourse=null,stage=null,passed=0,assisted=false,graceMash=0
 let toastEnd=0,settingsIndex=0,photoFrom=null
 const dishes3D=new Map(),statusPanel=$('#status'),toast=$('#flash'),prefs=$('#prefs')
 const desk=window.kitchenDesktop
+const album=makeAlbum(startCourse,sound)
+const furnishings=servicePortraits({pieces,box,cyl,ell,scene})
+function focusShadow(p){
+ const c=sun.shadow.camera
+ if(p){
+   const w=shrimpMode?.312:1.29
+   sun.target.position.set(p.x,p.y,p.z)
+   sun.position.copy(sun.target.position).add(V(4,12,2.5))
+   Object.assign(c,{left:-w,right:w,top:w,bottom:-w})
+   sun.shadow.normalBias=shrimpMode?.00045:.0028
+ }else{
+   sun.position.set(10,12,6.5);sun.target.position.set(6,0,4)
+   Object.assign(c,{left:-7.6,right:7.6,top:6,bottom:-6})
+   sun.shadow.normalBias=.007
+ }
+ c.updateProjectionMatrix()
+}
+function resetPortrait(){
+ bassFish.mesh.gaze()
+ focusShadow(null)
+ furnishings.bass.visible=furnishings.prawn.visible=false
+ if(cam.view?.enabled){cam.fov=C.fov;cam.clearViewOffset()}
+}
 function notify(text,duration=1.55){
  toast.textContent=text;toastEnd=time+duration
 }
@@ -4528,22 +5215,49 @@ function checkpoint(point,msg){
   passed=point;sound('oilSafe');notify('检查点　·　'+msg,1.45)
  }
 }
+const chit=$('#pickup'),paid=$('.watch')
+let received=null
+function receive(){received={start:time}}
+function locateReceipt(){
+ const p=stage.player
+ const at=selected===4?V(p.x,2.18+p.y,-p.s):
+   selected===2?V(p.x+1.205,p.y+.823,0):
+   (stage.view.scene.getObjectByName('porter-crab')?.position.clone()||V(0,0,0)).add(V(0,.72,0))
+ stage.view.camera.updateMatrixWorld()
+ at.project(stage.view.camera)
+ received.x=clamp((at.x+1)*.5,.08,.86);received.y=clamp((1-at.y)*.5,.17,.87)
+}
+function fileReceipt(){
+ const t=received?time-received.start:2
+ const market=selected===3
+ const length=market?.29:.66
+ const visible=t>=0&&t<length&&!options.reduce
+ chit.toggleAttribute('hidden',!visible)
+ paid.classList.toggle('paid',!market&&t>=(options.reduce?0:.6)&&t<(options.reduce?.46:.93))
+ if(!visible)return
+ if(received.x===undefined)locateReceipt()
+ const k=t/length,u=k*k*(3-2*k),a=sin(PI*k)
+ const x=received.x+(.925-received.x)*u+.102*a,y=Math.max(.069,received.y+(.088-received.y)*u-.086*a)
+ chit.style.left=100*x+'%';chit.style.top=100*y+'%'
+ chit.style.transform='rotate('+(-18+38*u+8*a)+'deg) scale('+(market?.67-.51*u:1+.25*a-.56*u)+')'
+}
 const venueIO={
  help:()=>options.help,sound,checkpoint,notify,
- collect(bits){sound('pan',81);notify('拿到七号桌金单　'+marks(bits)+' / 3',1.12)},
+ collect(){sound('pan',81);receive()},
  win(){result(true)}
 }
-function getStage(i){
+function getStage(i,late=false){
  if(i<2)return null
- if(!dishes3D.has(i)){
-  const Player=[Flight,Wharf,Banquet][i-2],player=new Player(venueIO)
+ const id=i+(late?5:0)
+ if(!dishes3D.has(id)){
+  const Player=[Flight,Wharf,Banquet][i-2],player=new Player(venueIO,late)
   const view=[teaView,coldView,hallView][i-2](player,{fishArt,shrimpArt,cleared})
-  dishes3D.set(i,{player,view})
+  dishes3D.set(id,{player,view})
  }
- return dishes3D.get(i)
+ return dishes3D.get(id)
 }
 function printBoard(){
- $('aside').innerHTML=stats(selected)
+ $('aside').innerHTML=stats(selected)+nightKey(selected)
  $('#choices').innerHTML=courses.map(([num,name,type],i)=>
   '<button data-dish="'+i+'" class="dish'+(i===selected?' chosen':'')+'" aria-pressed="'+(i===selected)+'"><span class="num">'+num+'</span><b>'+name+'</b>'+
    (cleared.has(i)?stars(records[i].bits)+'<span class="stamp">沽清</span>':'<em>'+type+'</em>')+'</button>').join('')
@@ -4557,9 +5271,12 @@ function printBoard(){
  $('#photoKey').hidden=$('#relayKey').hidden=cleared.size!==courses.length
 }
 function changeCourse(index){
+ resetPortrait()
+ resetTricks()
  run6={phase:'menu',flood:false,clock:0,wetAt:0}
  selected=index;shrimpMode=index===1
- stage=getStage(index)
+ washDay(night&&index===0)
+ stage=getStage(index,night)
  if(stage)stage.player.reset()
  fish=shrimpMode?prawn:bassFish
  bassFish.mesh.visible=!shrimpMode
@@ -4570,13 +5287,16 @@ function changeCourse(index){
  for(let j of chefs)j.reset()
  if(!shrimpMode)attract()
  else{
-  prawn.heat=46
-  Object.assign(chefs[1],{x:6.12,z:2.15,yaw:PI})
+  Object.assign(prawn,{x:6.75,y:.911,z:.372,yaw:1.235,heat:54})
+  station(chefs[1],8.8,2.14,PI)
+  focusShadow(prawn)
  }
  cutaway.value.w=-1;postMask.value.w=0
  printBoard()
 }
 function showMenu(){
+ night=nightInvited=false
+ album.clear(true)
  relay=null;invitation=closing=false
  nextCourse=null;displayPrefs(false)
  state='menu';keys={};acc=0;time=aim=blend=shake=until=0;holder=grip=viewMode=null
@@ -4603,6 +5323,12 @@ function confirmExit(){
  slip('金海大酒店　·　晚市','准备打烊？',
   '<p>'+(canSave?'已保存通关记录和设置。':'此设备无法保存进度，退出后记录可能丢失。')+'</p>',
   action('Space','空格　退出游戏',true)+action('Menu','Esc　再玩一局'))
+}
+function offerSupper(){
+ nightInvited=true;menu.hidden=true
+ slip('金 海 大 酒 店　/　夜宵加单',orders[selected].name,supperIntro(selected),
+  action('Space','空格　接单',true)+action('Menu','Esc　返回选菜'))
+ sound('ticket')
 }
 function offerRelay(){
  showMenu();invitation=true;menu.hidden=true
@@ -4682,17 +5408,51 @@ function boardCues(){
  const p=fish,attack=chefs.find(j=>j.attack&&!j.attack.hit)?.attack
  const table=onTable(p)
  const aimed=diff(angle(p,goal)-p.yaw)
+ if(pranks&&!p.stun){
+   if(pendingSpray){hint.textContent='落地后甩水';return}
+   if(returns.flight(time)){
+    info.textContent=''
+    hint.textContent=time-lastMove<.821?'':returns.done===3?'三只都找到了　·　溜进黄边的地沟！':'小鸭叫住了师傅　·　趁现在跳开！'
+    return
+   }
+   const close=duckTarget()
+   if(close&&!p.air){
+     hint.textContent=p.wait>0?'落地站稳，按 F 甩水':'按 F 冲走盘子　·　小鸭会引开师傅'
+     return
+   }
+   if(!attack&&returns.done<2){
+     const e=returns.nearest(p)
+     hint.textContent=p.air?'':dist(p,e)<1.4?'绕开障碍，贴近那摞盘子':'A / D 朝向盘子　·　按住空格蓄力，松开跳'
+     return
+   }
+   if(!attack&&returns.done===2&&dist(p,goal)>1.3){
+     hint.textContent=p.air?'':dist(returns.nearest(p),p)<2.94&&dist(p,goal)>2.7?'再冲一摞盘子，多拿一星　·　也能直接走':'可以去地沟了　·　再找一摞盘子，多拿一星'
+     return
+   }
+ }
  const full=p.load>.94
  if(p.air){
   hint.textContent=attack?'躲过手影　·　落地后还能继续跳':under(p)?'穿过桌底　·　保持朝向，继续跳':''
   return
  }
+ if(splash?.targets.length&&time-splash.start<1.51&&!attack){
+  info.textContent=''
+  hint.textContent=time-splash.start<.55?'':'趁师傅擦脸，按住空格蓄力，松开跳！'
+  return
+ }
  if(attack){
-  hint.textContent=attack.t<attack.follow?'按住空格蓄力　·　等手影变红':'松开空格，跳出红圈！'
+  if(table&&p.load<0&&moveWait()<=0){
+   info.textContent='师傅伸手了！'
+   hint.textContent='按 F 甩水反击　·　或按住空格，松开跳开'
+  }else hint.textContent=attack.t<attack.follow?'按住空格蓄力　·　等手影变红':p.load>=0?'松开空格，跳出红圈！':'按住空格蓄力，松开跳开！'
   return
  }
  if(p.stun){
   hint.textContent=p.carry>0?'蓄力 '+Math.round(100*p.carry)+'%　·　稳住后松开空格跳':'落地失衡　·　现在可以按住空格蓄力'
+  return
+ }
+ if(!table&&dist(p,goal)<1.3&&p.load<0){
+  hint.textContent=Math.abs(aimed)<.232?'地沟就在前面　·　轻点 W 小扑腾，别蓄力跳':'对准黄边的缺口　·　轻点 '+(aimed>0?'A 向左':'D 向右')
   return
  }
  if(table&&time>=C.first+C.delay&&time<13&&chefs[0].trip){
@@ -4711,17 +5471,114 @@ function boardCues(){
   }
  }else if(!table&&p.load>=0){
   hint.textContent=(full?'蓄满了':'蓄力 '+Math.round(p.load*100)+'%')+'　·　A / D 瞄准，松开空格跳'
-  if(!under(p)&&time>=until)info.textContent=drainHeading(p)
+  if(dist(p,goal)<1.3&&Math.abs(aimed)<.34)info.textContent='地面湿滑，轻跳就够了'
  }else if(!table&&p.queued>=0)hint.textContent='落地后起跳'
  else if(!table&&time<9)hint.textContent='A / D 扭身，W 小扑腾　·　按住空格，朝地沟跳'
 }
-function drainHeading(p){
- return '地沟　'+['↑','↗','→','↘','↓','↙','←','↖'][Math.round(diff(heading-angle(p,goal))*4/PI)+8&7]+'　'+dist(p,goal).toFixed(1)+' 米'
+// The dark grates also occur next to puddles, so mark just the open drain.
+const outletFlag=pieces(()=>{
+ for(const s of [-1,1]){
+  box(s*.064,.047,0,.174,.052,.032,0xffcd35,0,s*.641)
+  box(s*.064,.109,0,.174,.027,.024,0xfff4b1,0,s*.641)
+ }
+},new T.MeshBasicMaterial({vertexColors:true}))
+outletFlag.visible=outletFlag.castShadow=false
+scene.add(outletFlag)
+const bearing=$('#bearing')
+function aimGuide(){
+ const p=fish
+ outletFlag.visible=false
+ bearing.hidden=selected!==0||!!holder||(onTable(p)&&time<C.first+C.delay)
+ if(bearing.hidden)return
+ // This compass is relative to the direction of the next hop. Swapping
+ // camera shoulders under a table must not swap the player's turn keys.
+ const tub=pranks&&returns.nearest(p)
+ const close=duckTarget()
+ const optional=tub&&returns.done===2
+ const object=tub&&(!optional||close||dist(p,tub)<2.94&&dist(p,goal)>2.7)
+ const at=object?tub:goal
+ const angleTo=diff(p.yaw-angle(p,at)),turn=Math.abs(angleTo)>.232,d=dist(p,at)
+ const hot=d<1.3
+ if((object?d<5.71&&d>1.02:d<4.1&&d>.63)&&!under(p)&&!(pranks&&returns.flight(time))){
+   outletFlag.visible=true
+   outletFlag.position.set(at.x,(object?.709:.151)+(options.reduce?0:.027*sin(4.2*time)),at.z)
+   outletFlag.quaternion.copy(cam.quaternion)
+ }
+
+ const label=close?(p.air||p.wait>0?'落地后甩水':'F 冲盘子'):turn?angleTo>0?'D 向右':'A 向左':hot?'W 小扑腾':'朝前跳'
+ const point=bearing.querySelector('em'),action=bearing.querySelector('strong')
+ const text=(object?'盘子 ':'地沟 ')+d.toFixed(1)+' 米'
+ if(point.textContent!==text)point.textContent=text
+ if(action.textContent!==label)action.textContent=label
+ bearing.querySelector('svg').style.transform='rotate('+angleTo+'rad)'
+ bearing.classList.toggle('facing',!!close||!turn)
+}
+const trickBadge=$('#trick')
+let lastMove=-10
+function resetTricks(){
+ album.clear()
+ pendingSpray=null;received=null;lastMove=-10
+ resetFishSplash()
+}
+function moveWait(){
+ if(duckTarget())return Math.max(0,lastMove+.5-time)
+ return selected===4?stage.player.silence:Math.max(0,lastMove+moves[selected].cool-time)
+}
+function canMove(){
+ if(holder||state!=='play')return false
+ if(stage)return stage.player.canTrick()
+ if(shrimpMode)return run6.balance&&!run6.balance.coast&&run6.balance.hold<=0
+ return !fish.air&&!(fish.stun>0)&&!(fish.wait>0)
+}
+function tryMove(){
+ if(waitForDish())return
+ pendingSpray=null
+ const wait=moveWait()
+ if(wait>0||time-lastMove<.32&&selected===2)return
+ const ok=canMove()&&(stage?stage.player.trick():shrimpMode?brake(run6.balance):fishSplash())
+ if(!ok){
+  if(!holder)notify(night&&selected===4?'等醒狮靠近，按 F 鸣铃':moves[selected].miss,1.1)
+  return
+ }
+ lastMove=time
+ const e=duckTarget()
+ if(e){
+   returns.drown(e,time,fish);listen(e)
+   splash.targets.push({face:V(e.x,.369,e.z)})
+   tip=time;until=time
+ }
+ sound('trick'+selected,ok)
+ if(!selected&&ok===2)tip=time
+ album.arm(selected,time,ok)
+}
+function badge(){
+ const wait=moveWait()
+ const allowed=canMove()
+ const recent=time-lastMove<.5
+ // Show a prompt at the moment an action matters, not five static key guides.
+ const relevant=selected===0?duckTarget()||chefs.some(j=>j.attack&&!j.attack.hit):
+   selected===1?run6.balance&&!run6.balance.coast:
+   selected===2?stage.player.glide||stage.player.vy<1:
+   selected===3?allowed:stage.player.canTrick()&&!stage.player.curtainPrompt?.()
+ trickBadge.hidden=!!(holder||stage?.player.done||stage?.player.crash||stage?.player.fall||(!recent&&!(allowed&&relevant)&&!(wait>0&&selected!==3)))
+ if(trickBadge.hidden)return
+ const key=selected===3?'空格':'F'
+ const label=(duckTarget()?'冲盘子':night&&selected===4?'鸣铃醒狮':moves[selected].short)+(wait>.01&&!recent?'　'+Math.ceil(wait)+' 秒':'')
+ const k=trickBadge.firstElementChild,v=trickBadge.lastElementChild
+ if(k.textContent!==key)k.textContent=key
+ if(v.textContent!==label)v.textContent=label
+ trickBadge.classList.toggle('spent',wait>0&&!recent)
+ trickBadge.classList.toggle('used',recent)
 }
 function stageHUD(){
  statusPanel.hidden=state!=='play';toast.hidden=state!=='play'||time>=toastEnd
  document.body.classList.toggle('playing',state==='play')
- if(state!=='play')return
+ const arrival=selected===4&&stage?.player.done||0
+ const fade=arrival>.72?(options.reduce?+(arrival>=1.27):smooth(arrival,.72,1.27)):0
+ const opacity=fade?String(1-fade):''
+ for(const panel of [statusPanel,hud,toast])if(panel.style.opacity!==opacity)panel.style.opacity=opacity
+ if(state!=='play'){outletFlag.visible=false;return}
+ badge();fileReceipt();aimGuide()
  const c=courses[selected]
  let value,ratio,danger=false,bonus=assisted?'舒缓模式':'目标 '+c[5]+' 秒'
  if(stage){
@@ -4730,10 +5587,12 @@ function stageHUD(){
   hint.textContent=read.hint;info.textContent=read.title
   info.classList.toggle('signal',!!read.cue)
   bonus='金单 '+marks(player.collected)+' / 3'+(assisted?'　舒缓':'')
+  if(selected===4&&night)bonus='醒狮 '+player.rung.size+' / 8　·　金单 '+marks(player.collected)+' / 3'
   danger=selected===4&&player.life<=1
  }else if(shrimpMode){
   value=run6.flood?'喷淋已启动':'熟度 '+Math.floor(prawn.heat)+'°'+(onCollar(prawn)?' / 80°':'')
   ratio=prawn.heat/S.maxHeat;danger=prawn.heat>=85
+  if(night&&run6.rescue)bonus=shrimpNightHUD()
   if(run6.flood){
    const out=run6.phase==='ride'
    value=out?'已搭上餐车':'喷淋已启动'
@@ -4744,10 +5603,11 @@ function stageHUD(){
   }
  }else{
   value='湿度 '+Math.ceil(fish.wet)+'%';ratio=fish.wet/C.max;danger=fish.wet<C.low
+  if(pranks)bonus='小鸭 '+returns.done+' / 3'
   boardCues()
-  if(time>6&&!hint.textContent&&!holder&&!onTable(fish))hint.textContent='朝地沟箭头前进　·　按住空格瞄准，松开跳'
+  if(!pranks&&time>6&&!hint.textContent&&!holder&&!onTable(fish))hint.textContent='朝地沟箭头前进　·　按住空格瞄准，松开跳'
  }
- $('#where').textContent=c[0]+'　'+letters[selected]+(selected===3?' '+(stage.player.point+1)+'/5':'')+'　·　P 暂停'
+ $('#where').textContent=(night?'夜宵':c[0])+'　'+letters[selected]+(selected===3?' '+(stage.player.point+1)+'/5':'')+'　·　P 暂停'
  $('#value').textContent=value
  $('.meter').classList.toggle('hot',danger)
  $('.meter u').style.width=100*clamp(ratio)+'%'
@@ -4762,6 +5622,14 @@ function station(j,x,z,yaw){
  for(let l of j.limbs)l.pos=j.shoePos(l.s,0)
 }
 function placeCook(){station(chefs[1],COOK.x,COOK.z,angle(COOK,WOK))}
+function startShrimpNight(){
+ run6.phase='free';run6.grace=1.2;run6.rescue=rescueRun(oilStart,oilEnd)
+ passed=2;heading=0
+ Object.assign(prawn,{x:HEAD.x,z:oilStart-.135,y:S.pipeY,yaw:0,heat:64,peak:64,rail:true,liftLock:.66})
+}
+function shrimpNightHUD(){
+ return run6.rescue.saved===2?'三只到齐':'救回同伴 '+run6.rescue.saved+' / 2'
+}
 function newTrip(opening=true){
  run6={phase:opening?'basin':'free',clock:0,flip:0,pending:0,knock:0,wetAt:0,flood:false,
     balance:null,slip:null,crossed:false,net:null,lastNet:0,netAge:0,grace:0,contact:0,lastSteam:-1,rainBeat:-1,alarm:-1,fire:0,perfect:0,
@@ -4770,6 +5638,7 @@ function newTrip(opening=true){
   let p=prawn
   Object.assign(p,{x:BASIN.x,y:BASIN.y+.01,z:BASIN.z-.082,yaw:angle(WOK,VENT),idle:0})
   heading=p.yaw;placeCook()
+  if(night)startShrimpNight()
  }
 }
 function anchorWok(p,returned=false){
@@ -4834,14 +5703,7 @@ function openingTick(dt){
   if(q.clock<S.pourAt)return
   q.phase='pour'
   const u=clamp((q.clock-S.pourAt)/S.pourTime)
-  // The shrimp rides the inside wall to the rim. Its centre clears the
-  // rolled lip before gravity takes over, independently of render rate.
-  const lift=smooth(u,0,.58),a=1.26*lift,slide=smooth(u,.32,.693),drop=clamp((u-.693)/.307)
-  const x=.216*slide,y=.018+.129*smooth(slide,.48,1)
-  const edge=mix(BASIN.y,1.31,lift)+y*cos(a)-x*sin(a)
-  p.x=mix(mix(BASIN.x,WOK.x-.16,lift)+x*cos(a)+y*sin(a),WOK.x,drop)
-  p.y=mix(edge,WOK.y,drop*drop)
-  p.z=mix(mix(BASIN.z-.082,WOK.z+.042,lift),WOK.z,drop)
+  pourPrawn(p,u)
   if(u>=1){
    const held=p.load
    anchorWok(p)
@@ -4857,6 +5719,10 @@ function openingTick(dt){
  let u=clamp((q.clock-S.flipBeat)/S.flipTime)
  if(u>0&&!q.flip){q.flip=1;sound('wokFlip',1,WOK)}
  potPosition(p,u,sin(PI*q.knock/.27))
+ if(!u){
+  const base=wokFrame(q.clock-S.flipBeat)
+  p.z+=base.z;p.y+=base.y
+ }
  if(q.pending&&u>=.32)shootWok()
 }
 function aim6(p){
@@ -5079,7 +5945,21 @@ function oilUI(p,b){
   key.classList.toggle('need',(sign<0?'A':'D')===correct)
   key.classList.toggle('down',b.flash>0&&b.flick===sign)
  })
- gauge.querySelector('.cue').textContent=options.help?'舒缓模式　·　自动保持平衡':'点按亮起的键　·　按住只算一次'
+ gauge.querySelector('.cue').textContent=b.hold>0?'抓稳了！　·　松开后继续爬':options.help?'舒缓模式　·　自动保持平衡':'点按亮起的键　·　按住只算一次'
+ if(run6.rescue){
+  const r=run6.rescue,side=rescueSide(r,p),cup=r.stations[r.saved],cue=gauge.querySelector('.cue')
+  const turn=cup?.side<0?'左':'右'
+  if(r.back){
+   info.textContent='错过了！　·　滑回勺边'
+   cue.textContent='再试一次　·　留意黄色箭头'
+  }else if(side){
+   info.textContent='拨开'+turn+'边的卡扣'
+   const lean=correct===(side<0?'A':'D')
+   if(!b.hold)cue.textContent=correct?'点按 '+correct+'　·　'+(lean?'向'+turn+'侧探身':'往回收一点'):'稳一下　·　别滑下去'
+  }else if(cup){
+   info.textContent='下一只在'+turn+'边　·　'+max(0,cup.z-p.z).toFixed(2)+' 米'
+  }else info.textContent='沿油管爬向喷淋头'
+ }
 }
 function fallUI(a){
  dead.hidden=true
@@ -5120,9 +6000,12 @@ function travelUI(){
  }else if(q.net){
   top='笊篱横扫！';line='跳开躲避　·　也可以让师傅捎你回锅'
  }else if(q.flood){
-  if(boarding(p)){
-   top='送餐车　·　'+(p.y<.1?'登车':p.y<.4?'再跳一级':'跳进白盘')
-   line='按空格跳上金边托盘，落地再按一次'
+  dead.hidden=true
+  if(p.boarding||boarding(p)){
+   const hop=p.boarding?q.boardHop:p.y<.1?1:p.y<.4?2:3
+   top='送餐车　·　第 '+hop+' / 3 跳'
+   line=p.boarding?(hop<3?'落稳后，再按一次空格':'快到白盘了！'):
+    hop===1?'按空格跳上金边托盘':hop===2?'再按空格，跳上第二层':'最后按一次空格，跳进白盘'
   }else{
    top=time<until?note:'搭送餐车逃出去'
    line=p.air?'跟着金色箭头去传菜口':p.y>.01?'按住 W 爬下去，或按住空格蓄力跳远':'水流会带你靠近餐车，遇到障碍就弹过去'
@@ -5143,6 +6026,11 @@ function travelUI(){
    top=near?'前方油管　·　小心打滑':'沿管道去喷淋头'
    line=near?'按 W 上管后可松开　·　快速点按 A / D':p.rail?'按住 W 爬到转角，准备保持平衡':'转向后可自由爬行，贴住喷淋头触发机关'
    status('喷淋头',HEAD)
+   if(near&&q.rescue){
+    top='一盘三虾　·　救出勺里的同伴'
+    line='按 W 爬上油管　·　看到黄箭头，向那边探身'
+    poi=null
+   }
   }
  }else{
   let zone=p.env.zone(p)
@@ -5165,17 +6053,50 @@ function travelUI(){
   m.textContent=label+'　'+['↑','↗','→','↘','↓','↙','←','↖'][Math.round(diff(heading-angle(p,poi))*4/PI)+8&7]+'　'+dist(p,poi).toFixed(1)+' 米'
  }
 }
+function panShot(p,rise=0){
+ const forward=dir(p.yaw),view=dir(p.yaw-.524-.286*rise)
+ const range=.342-.089*rise
+ const eye=V(clamp(p.x-view.x*range,6.85,7.62),p.y+.278-.159*rise,
+  max(.113,p.z-view.z*range))
+ const target=V(p.x+.047*forward.x,p.y+.05-.057*rise,p.z+.047*forward.z)
+ return {eye,target}
+}
+// 出锅后沿烟罩侧面连续跟拍，越过蒸汽口再交还常规机位。
+function steamShot(p){
+ const q=run6
+ if(q.phase!=='free'||q.flood||holder)return false
+ const flight=p.wokLaunch&&p.air&&p.vy>0&&q.grace>0&&p.x<VENT.x+.32
+ if(!p.lift&&!(flight&&abs(diff(p.yaw-angle(WOK,VENT)))<.52))return false
+ const age=S.netGrace-q.grace
+ const clear=smooth(p.y,1.43,1.94)
+ const through=smooth(p.y,2.068,2.454)
+ const rim=smooth(p.y,2.393,2.6)
+ const track=smooth(age,0,.126)
+ const {eye,target}=panShot(p,1)
+ const follow=V(p.x-.069+.211*clear+.208*rim,
+  p.y+.107-.066*clear+.128*rim,p.z-.23+.083*through+.147*rim)
+ cam.position.copy(eye).lerp(follow,track)
+ cam.lookAt(target.lerp(V(p.x+.041-.18*rim,p.y+.016,p.z+.016*(1-rim)),track))
+ cutaway.value.set(p.x,p.y+.017,p.z,-2);postMask.value.w=0
+ heading=p.yaw;viewMode=null;aim=0
+ return true
+}
 function film6(p){
  const q=run6
+ if(shrimpMode&&state!=='menu'&&steamShot(p))return true
  if(shrimpMode&&state!=='menu'&&onCollar(p)&&p.rail){
   const a=options.reduce?1:smooth(time-(q.warmAt??time),0,.48)
-  cam.position.set(p.x+.124*a,p.y+.171-.097*a,p.z-.247+.102*a)
-  cam.lookAt(p.x-.011*a,p.y+.003+.009*a,p.z+.069-.021*a)
+  const wide=q.rescue?1-a:0
+  cam.position.set(p.x+.124*a,p.y+.171-.097*a+.062*wide,p.z-.247+.102*a-.095*wide)
+  cam.lookAt(p.x-.011*a,p.y+.003+.009*a,p.z+.069-.021*a-.048*wide)
   cutaway.value.set(p.x,p.y+.02,p.z,-2)
   postMask.value.w=0;heading=0;viewMode=null;aim=0;return true
  }
- if(shrimpMode&&state!=='menu'&&(q.balance||q.slip&&!p.lift&&p.load<0&&!p.turning&&(!p.air||q.slip.landed===null))){
-  if(q.balance){
+ if(shrimpMode&&state!=='menu'&&(q.rescue&&nearOil(p)||q.balance||q.slip&&!p.lift&&p.load<0&&!p.turning&&(!p.air||q.slip.landed===null))){
+  if(q.rescue&&(q.balance||nearOil(p))){
+   cam.position.set(HEAD.x,p.y+.233,p.z-.342)
+   cam.lookAt(HEAD.x,p.y+.003,p.z+.021)
+  }else if(q.balance){
    cam.position.set(HEAD.x,p.y+.171,p.z-.247)
    cam.lookAt(HEAD.x,p.y+.003,p.z+.069)
   }else{
@@ -5189,38 +6110,52 @@ function film6(p){
  if(!shrimpMode||state==='menu'||!['basin','pour','wok','ride','net'].includes(q.phase))return false
  if(q.phase==='ride'){
   let k=clamp(q.ride/S.rideTime),finish=smooth(q.ride-S.rideTime,-.26,.87)
-  cam.position.set(p.x-.611+.309*k+.143*finish,1.258-.058*k-.035*finish,p.z-.501+.191*k+.216*finish)
+  const leap=q.ride-S.rideTime
+  const trio=q.rescue?smooth(leap,-.26,.34)*(1-smooth(leap,.45,.97)):0
+  cam.position.set(p.x-.611+.309*k+.143*finish-.081*trio,1.258-.058*k-.035*finish+.047*trio,p.z-.501+.191*k+.216*finish-.054*trio)
   const lift=clamp((q.ride-S.rideTime)/S.teaJump)
-  cam.lookAt(p.x+.056*(1-finish),p.y+.016-.584*lift*(1-lift),p.z)
+  cam.lookAt(p.x+.056*(1-finish),p.y+.016-.584*lift*(1-lift)+.047*trio,p.z)
  }else if(q.phase==='net'){
   let j=chefs[1],F=dir(j.yaw)
   cam.position.set(p.x+.42*F.z,max(.42,p.y+.28),p.z-.42*F.x)
   cam.lookAt(p.x,p.y+.013,p.z)
- }else if(q.phase==='wok'){
-  let F=dir(p.yaw)
-  cam.position.set(clamp(p.x-F.x*.49,6.83,7.69),1.34+.52*(p.y-WOK.y),max(.126,p.z-F.z*.49))
-  cam.lookAt(p.x+.071*F.x,p.y+.07,p.z+.071*F.z)
+ }else if(q.phase==='wok'&&(q.scooped||time-S.pourAt-S.pourTime>=.573)){
+  const {eye,target}=panShot(p,clamp((p.y-WOK.y)/S.flipHeight))
+  cam.position.copy(eye);cam.lookAt(target)
  }else{
-  let mixIn=q.phase==='basin'?0:clamp((q.clock-S.pourAt)/S.pourTime)
-  const tip=smooth(mixIn,0,.56),down=smooth(mixIn,.673,1)
-  // Open on the player. Pull back to reveal the pan before the bowl moves.
-  const close=q.phase==='basin'&&!options.reduce?1-smooth(q.clock,.42,1.91):0
-  cam.position.set(p.x+.102-.057*close+.265*tip-.739*down,p.y+.49-.378*close-.038*tip-.046*down,max(.126,p.z-.305+.216*close))
-  cam.lookAt(p.x+.012-.01*close,p.y+.02-.012*close,p.z+.067-.059*close)
+  let mixIn=q.phase==='basin'?0:clamp((time-S.pourAt)/S.pourTime)
+  const tip=smooth(mixIn,.209,.536),down=smooth(time-S.pourAt-S.pourTime,-.078,.573)
+  const close=q.phase==='basin'&&!options.reduce?1-smooth(q.clock,.65,1.96):0
+  const {eye,target}=panShot(p)
+  const returnBowl=smooth(mixIn,.758,.972)
+  cam.position.set(p.x+.078-.033*close+.208*tip,p.y+.413-.301*close-.094*tip+.068*returnBowl,max(.111,p.z-.278+.189*close-.026*tip))
+  cam.position.lerp(eye,down)
+  cam.lookAt(V(p.x+.044-.042*close-.072*tip,p.y+.018-.01*close+.064*tip+.056*returnBowl,p.z+.054-.046*close).lerp(target,down))
  }
  cutaway.value.set(p.x,p.y+.022,p.z,q.phase==='basin'||q.phase==='pour'?-1:-2);postMask.value.w=0
  heading=p.yaw;viewMode=null;aim=0
  return true
 }
 function pourWeight(){
- return smooth(time,S.pourAt-.55,S.pourAt-.067)*(1-smooth(time,S.pourAt+S.pourTime,S.pourAt+S.pourTime+.406))
+ return smooth(time,S.pourAt-.55,S.pourAt-.067)*(1-smooth(time-S.pourAt-S.pourTime,.35,.766))
+}
+function wokRelease(){
+ const q=run6
+ if(!shrimpMode||q.phase!=='free'||!q.firstLaunch||q.clock<S.flipBeat||q.net||q.flood)return 0
+ return 1-smooth(S.netGrace-q.grace,.115,.522)
 }
 function hand6(j,side){
  if(!shrimpMode||state==='menu'||!j.id)return null
  const q=run6
- if(side===1&&q.net)return stage6.net.localToWorld(V(0,.219,.636))
- if(side===1&&preToss()&&pourWeight()>0)return stage6.bowl.localToWorld(V(-.044,.118,.278))
- if(side===-1&&preToss())return stage6.wok.localToWorld(V(0,.221,.557))
+ // 局部 X 轴沿着木柄。锅翻起时，掌心和指尖也绕同一根轴运动。
+ function clasp(prop,center,yaw,slope){
+  const rotation=prop.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(0,yaw,slope,'YXZ')))
+  const point=prop.localToWorld(center).add(V(0,.046,0).applyQuaternion(rotation))
+  return {point,rotation}
+ }
+ if(side===1&&q.net)return clasp(stage6.net,V(0,.187-(.725-.636)*.20,.636),PI/2,-Math.atan(.20))
+ if(side===1&&preToss()&&pourWeight()>0)return clasp(stage6.bowl,V(-.044,.069,.277),PI,0)
+ if(side===-1&&(preToss()||wokRelease()))return clasp(stage6.wok,V(0,.202-(.64-.557)/3,.557),-PI/2,Math.atan(1/3))
  return null
 }
 
@@ -5284,6 +6219,8 @@ function startCourse(index){
  reset();sound('resume')
 }
 function reset(){
+ resetPortrait()
+ resetTricks()
  nextCourse=null;displayPrefs(false)
  state='play';keys={};acc=0;time=count=tip=shake=until=aim=blend=0;holder=null;grip=null;viewMode=null
  passed=toastEnd=graceMash=0;assisted=options.help
@@ -5296,6 +6233,16 @@ function reset(){
  $('#veil').style.background=''
  if(stage){stage.player.reset();return}
  if(shrimpMode){newTrip();return}
+ if(pranks){
+  returns.reset()
+  Object.assign(fish,{x:1.31,z:1.179,y:0,yaw:.325,idle:0})
+  heading=fish.yaw
+  station(chefs[0],3.041,1.117,PI)
+  chefs[0].trip=1;chefs[0].wait=9.8
+  station(chefs[1],7.162,2.42,PI/2)
+  ticket=9.8
+  return
+ }
  teach('wait','先别动。听到打票声，等师傅转身去取料。')
 }
 function restart(){
@@ -5303,15 +6250,17 @@ function restart(){
  startCourse(selected)
 }
 function retry(){
+ resetTricks()
  if(!stage&&(!shrimpMode||!passed))return restart()
  if(state==='end')sound('reset')
  sound('resume');state='play';end.hidden=true;hud.hidden=false;keys={};holder=grip=viewMode=null
  acc=aim=shake=tip=until=blend=0
  if(stage){stage.player.restore();notify(selected===3?'本区已重置':'已回到检查点',1);return}
- const p=prawn,{peak,best}=p,perfect=run6.perfect
+ const p=prawn,{peak,best}=p,perfect=run6.perfect,rescue=run6.rescue
  p.reset();Object.assign(p,{peak,best})
  for(const j of chefs)j.reset()
  newTrip(false);run6.perfect=perfect
+ if(night&&rescue)run6.rescue=rescueRun(oilStart,oilEnd,rescue)
  const [x,z,yaw,heat]=[[0,0,0,0],[VENT.x,VENT.z,-PI/2,58],[HEAD.x,oilStart-.135,0,64],[HEAD.x,HEAD.z-.59,0,68],[HEAD.x,HEAD.z,0,84]][passed]
  Object.assign(p,{x,z,y:S.pipeY,yaw,heat,peak:max(peak,heat),rail:true,liftLock:.66})
  run6.crossed=passed>=3;run6.grace=1.2;heading=p.yaw
@@ -5322,15 +6271,22 @@ function pauseTicket(){
  const c=courses[selected]
  const resume=action('KeyP','P　继续出逃',true)
  const back=(stage||passed)?action('Backspace',selected===3?'退格　重置本区':'退格　回检查点'):''
+ if(night){
+  const order=orders[selected]
+  return slip('夜 宵 加 单　/　'+clock(scoreTime()),order.name,
+   '<p>'+order.route+'</p><p class="signature">'+order.help+'</p>'+
+   '<div class="lines">'+order.goals.map(g=>'<div>☆ '+g+'</div>').join('')+'</div>',
+   resume+back+action('KeyR','R　重开')+action('KeyQ','Q　设置')+action('Menu','Esc　选菜'))
+ }
  slip(relay?'连 台 挑 战　/　'+clock(relay.clock(scoreTime())):'暂 缓 出 菜　/　'+clock(scoreTime()),c[1],
-  '<p>'+c[3]+'</p><p>'+c[4].join('　·　')+'</p><p>★ '+c[6]+'　★ '+c[5]+' 秒内通关</p>'+
+  '<p>'+c[3]+'</p><p>'+c[4].join('　·　')+'</p><p class="signature">'+moves[selected].tip+'</p><p>★ '+c[6]+'　★ '+c[5]+' 秒内通关</p>'+
   (assisted?'<p>本局使用过舒缓模式，不计竞速成绩。</p>':'')+
   (relay?'<p>重开单关会累计用时，选菜将结束连台挑战。</p>':''),
   resume+back+action('KeyR','R　重开')+action('KeyQ','Q　设置')+action('Menu','Esc　选菜'))
 }
 function pause(){
  if(state==='play'){
-  state='pause';keys={};fish.load=-1;if(shrimpMode)run6.pending=0;else{fish.queued=-1;fish.carry=0}
+  state='pause';keys={};pendingSpray=null;fish.load=-1;if(shrimpMode)run6.pending=0;else{fish.queued=-1;fish.carry=0}
   if(stage)stage.player.cancelInput?.()
   sound('pause');pauseTicket()
  }else if(state==='pause'){
@@ -5359,10 +6315,30 @@ function result(win,loss){
  const replay=(relay&&win?'':action('KeyR','R　重新挑战'))+action('Menu',relay?'Esc　结束连台':'Esc　选菜')
  if(!win){
   const [name,price,line]=loss
-  const help=shrimpMode?(passed?'退格键可以从检查点再来。':'听到颠锅声，松开空格，先别转向。'):
+  const help=pranks?'贴近盘子按 F 甩水。小黄鸭会叫住师傅，还能补满湿度。':shrimpMode?(passed?'退格键可以从检查点再来。':'听到颠锅声，松开空格，先别转向。'):
    (fish.wet<=0?'水洼能补水。对准地沟，蓄满力再跳。':'落点锁定后跳开，被抓时连按空格。')
   slip('本 店 招 牌　/　¥ '+price,name,'<p>'+line+'</p><p>'+help+'</p>',
    action('Space',passed?'空格　从检查点重试':'空格　再来一次',true)+replay,'售出')
+  return
+ }
+ if(night){
+  let extra=false,clean=false,detail=''
+  if(pranks){
+   extra=returns.done===3;clean=!count
+   detail='找出 '+returns.done+' 只小鸭　·　被抓 '+count+' 次'
+  }else if(selected===1){
+   const r=run6.rescue
+   extra=r.saved===2&&!r.misses;clean=!r.falls
+   detail='救回 '+r.saved+' 只　·　滑落 '+r.falls+' 次'
+  }else if(selected>=2){
+   extra=player.collected===7
+   clean=selected===2?!player.misses:selected===3?player.moves<=140:player.rung.size===8
+   detail=selected===2?'失足 '+player.misses+' 次':
+     selected===3?'共 '+player.moves+' 步　·　问路 '+player.hints+' 次':'醒狮 '+player.rung.size+' / 8　·　碰撞 '+player.dents+' 次'
+  }
+  nextCourse='menu'
+  slip('夜宵加单　·　'+c[1],orders[selected].name,finishOrder(selected,scoreTime(),assisted,extra,clean,detail),
+   action('Menu','空格　回到选菜',true)+action('KeyR','R　再来一份'),'沽清')
   return
  }
  const special=selected===0?!count:selected===1?run6.perfect>0:player.collected===7
@@ -5402,7 +6378,7 @@ function land(fell){
 function grab(j){
  if(shrimpMode)run6.slip=null
  if(shrimpMode)run6.captureDish=inside(fish,G.sink,.52)?3:1
- holder=j;progress=0;remaining=C.limit;need=struggleGoal();count++
+ pendingSpray=null;holder=j;progress=0;remaining=C.limit;need=struggleGoal();count++
  let D=Infinity
  dishes.forEach(([q],i)=>{
   if(!q)return
@@ -5434,19 +6410,20 @@ function tick(dt){
   if(!j.mode&&!j.trip){j.trip=1;j.wait=C.delay}
  }
  if(shrimpMode)return tickShrimp(dt)
+ if(pranks)returns.tick(time,squeak)
  if(holder){
   fish.wet-=C.dry*dt;remaining-=dt;progress=max(0,progress-C.decay*dt)
   holdTick(dt)
   if(remaining<=0)return finish(fish.wet<=0?dishes.length-1:dish)
  }else{
   fish.update(dt,keys)
-  if(inside(fish,G.exit)&&fish.y<.025)return finish(-1)
+  if(inside(fish,G.exit)&&fish.y<.025&&(!pranks||returns.done>=2))return finish(-1)
   let w=surface(fish)
   fish.wet=min(C.max,fish.wet+dt*(w===2?C.soak:w?0:-C.dry))
  }
  for(let j of chefs)j.update(dt)
  if(fish.wet<=0)return finish(dishes.length-1)
- if(time>=tip&&!fish.air){
+ if(time>=tip&&!fish.air&&!pranks){
   hint.textContent=''
   if(onTable(fish)&&time>C.first+C.delay-.1){
    teach('jump','按住空格蓄力　·　松开跃过挡水沿')
@@ -5483,7 +6460,7 @@ function usePad(value){
 }
 function updatePrompts(force=false){
  if(!usingPad&&!force)return
- for(const root of [statusPanel,hud,menu,end,prefs,toast,$('#photoHint'),$('#audioTip')]){
+ for(const root of [statusPanel,hud,menu,end,prefs,toast,$('#album'),$('#photoHint'),$('#audioTip')]){
   if(force&&!usingPad&&root.hidden){
    // Old text nodes can outlive hidden sections. Restore them before the
    // keyboard can make their sections visible again.
@@ -5504,13 +6481,13 @@ function pollInput(){
  if(blurred||!navigator.getGamepads)return
  let list
  try{list=navigator.getGamepads()}catch{return}
- controller.poll(list,!prefs.hidden?'settings':state)
+ controller.poll(list,!prefs.hidden?'settings':state==='play'&&selected!==3?'action':state)
 }
 document.addEventListener('pointerdown',()=>usePad(false))
 function keyboard(e){
  if(interrupted)return
  const k=remap[e.code]||e.code,down=e.type==='keydown'
- if(!/^(Key[ADWSRPMNQHZGT]|Space|Escape|Backspace|F11)$/.test(k))return
+ if(!/^(Key[ADWSRPMNQHZGTFCE]|Space|Escape|Backspace|F11)$/.test(k))return
  if(down&&(e.altKey||e.ctrlKey||e.metaKey))return
  e.preventDefault()
  if(e.repeat)return
@@ -5518,7 +6495,9 @@ function keyboard(e){
  // under the previous key state first, including presses shorter than a frame.
  if(e.isTrusted){
   const wasPlaying=state==='play'
-  advanceThrough(e.timeStamp)
+  // Some hosts resume native input a frame before the animation clock.
+  // An input cannot already have happened in a future simulation frame.
+  advanceThrough(min(e.timeStamp,performance.now()))
   if(down&&wasPlaying&&state!=='play')return
  }
  if(down){
@@ -5549,6 +6528,19 @@ function input(k,down=true){
  }
  if(state!=='pause')sound('start')
  if(k==='F11'){fullscreen();return}
+ if(album.visible)return album.input(k)
+ if(nightInvited){
+  if(k==='Escape'||k==='Menu')showMenu()
+  else if(k==='Space'){
+   nightInvited=false;night=true
+   changeCourse(selected);startCourse(selected)
+  }
+  return
+ }
+ if(state==='menu'&&!menu.hidden&&prefs.hidden){
+  if(k==='KeyC')return album.open(selected)
+  if(k==='KeyE'&&available(selected))return offerSupper()
+ }
  if(state==='photo'){
   if(['KeyG','Space','Escape'].includes(k))togglePhoto()
   return
@@ -5603,6 +6595,7 @@ function input(k,down=true){
  }
  if(k==='KeyP'||state==='pause'&&k==='Space')return pause()
  if(state!=='play')return
+ if(k==='KeyF'||k==='Space'&&selected===3)return tryMove()
  if(stage){
   keys[k]=true;stage.player.press(k);return
  }
@@ -5644,11 +6637,12 @@ renderer.domElement.addEventListener('webglcontextlost',ev=>{
  interrupted=true;controller.suspend();physical.clear();keys={}
  if(state==='play')pause()
  else sound('pause')
- menu.inert=end.inert=prefs.inert=true
+ menu.inert=end.inert=prefs.inert=$('#album').inert=true
 })
 renderer.domElement.addEventListener('webglcontextrestored',()=>{
  interrupted=false;steppedTo=last=performance.now()
- menu.inert=end.inert=!prefs.hidden;prefs.inert=false
+ end.inert=!prefs.hidden;menu.inert=!prefs.hidden||album.visible
+ prefs.inert=$('#album').inert=false
  $('#loading').hidden=true
  grade()
  if(!blurred&&state!=='pause')sound('resume')
@@ -5700,18 +6694,21 @@ function camera(dt,t){
  let p=fish
  if(film6(p)){
   // 特写由锅、笊篱和送餐车的实际位置驱动。
- }else if(state==='menu'&&shrimpMode){
-  cam.position.set(p.x+.127,p.y+.072,p.z-.131)
-  cam.lookAt(p.x+.061,p.y+.016,p.z+.057)
  }else if(state==='menu'){
-  cam.position.set(3.75*sx-.53-.36*max(0,1.67-cam.aspect),.196,2.063*sz-.42)
-  cam.lookAt(3.75*sx+.8,.36,2.063*sz-.25+.37*max(0,1.67-cam.aspect))
+  portraitCamera(cam,p,shrimpMode,t,options.reduce)
  }else{
   heading+=diff(p.yaw-heading)*(1-Math.exp(-dt/C.lag))
   let table=cover(p),front=dir(heading),mode=holder?'grip':table?'side':'follow',
       fresh=!viewMode,enter=mode!==viewMode
-  let cut=!!table||!!(grip?.low&&grip.rise<.52)
+  const leaving=!holder&&!table&&!shrimpMode&&p.air&&p.y<C.gap&&p.origin<.1&&
+   inside(p,island,.441)&&(p.x>island[1]&&front.x>.21||p.x<island[0]&&front.x<-.21)
+  const framing=table||(leaving?island:null)
+  let cut=!!framing||!!(grip?.low&&grip.rise<.52)
   let field=cut?fences.filter(q=>q!==cart&&q!==island):shrimpMode?[]:solids.concat(fences.slice(-1))
+  // 从地面跳向长桌时，鱼会短暂高于桌底，贴着抽屉再落下。
+  // 沿来路提前压低，不因这一小段高度越过扑来的厨师头顶。
+  const skim=!shrimpMode&&!holder?skimCounter(p):0
+  const skew=front.x>0?.413:-.413,approach=front.z>0?-1:1
   const ease=shrimpMode?C.sideEase:.31
   if(enter&&!fresh)blend=ease
   if(mode==='side'&&enter){
@@ -5723,27 +6720,89 @@ function camera(dt,t){
     let score=clarity+(sign*(p.z-threat.z)>0?.33:0)-abs(skew)*.27
     if(score>best){best=score;sideSign=sign;sideBias=skew}
    }
+   if(skim){sideSign=approach;sideBias=skew}
   }
   viewMode=mode
   let aimTo=mode==='follow'&&p.load>=0?.57+.45*p.load:0
   aim=mix(aim,aimTo,1-Math.exp(-dt*15))
   let eye=V(p.x,p.y+.064,p.z),look=V(front.x*(.55+aim*.45),.031,front.z*(.55+aim*.45))
   let offset=V(-front.x*C.back+front.z*aim*.72,C.up-.064+aim,-front.z*C.back-front.x*aim*.72)
+  // On the long edge of the counter, use the open shoulder for a charge.
+  // Keep the camera the same side of the slab as the fish.
+  if(!shrimpMode&&mode==='follow'&&p.y<.39&&aim>.01){
+   const edge=smooth(p.x,island[0]-.48,island[0]+.39)*(1-smooth(p.x,island[1],island[1]+.65))
+   const side=p.z>mid(island).z?1:-1
+   const rim=side>0?p.z-island[3]:island[2]-p.z
+   const k=edge*(1-smooth(rim,.226,.961))*smooth(aim,.1,.6)*(1-smooth(p.y,.18,.39))
+   offset.z+=side*max(0,.247*aim-offset.z*side)*k
+  }
+  if(pranks&&mode==='follow'){
+   const start=(1-smooth(p.z,1.28,2.102))*(1-smooth(p.x,1.46,2.158))
+   if(start){
+    offset.lerp(V(-.768,.421+aim*.121,-.456),start)
+    look.lerp(V(.184,.041,.56),start)
+   }
+   const e=returns.flight(t)
+   if(e){
+    const u=t-e.at,w=smooth(u,0,.322)*(1-smooth(u,.951,1.399))*(1-smooth(dist(p,e),1.43,2.24))*(1-.63*aim)
+    const gesture=options.reduce?w*.51:w
+    look.x=mix(look.x,.61*(e.x-p.x),gesture)
+    look.z=mix(look.z,.61*(e.z-p.z),gesture)
+    look.y+=(e.i===1?.208:.293)*gesture
+    offset.y+=(e.i===1?.246:.329)*gesture
+    if(e.i===2)offset.z+=gesture*.493*smooth(p.z,island[3]-.086,island[3]+.123)
+    if(e.i===1){
+     const clear=gesture*(1-smooth(p.x,3.24,3.75))*smooth(p.z,3.41,3.673)
+     offset.z+=.319*clear;offset.x-=.146*clear
+    }
+   }
+  }
   if(shrimpMode){
    eye.y=p.y+.016
    look.set(front.x*.19,.003+aim*.094,front.z*.19)
    offset.set(-front.x*S.back+front.z*aim*.154,S.up-.016+aim*.064,-front.z*S.back-front.x*aim*.154)
+   if(run6.flood&&p.y>2.21){
+    const wide=smooth(p.y,2.21,2.60)*smooth(t-run6.wetAt,.084,.53)
+    // 离开喷头时从侧边看跃出的轨迹，镜头留在吊顶下。
+    offset.lerp(V(-front.x*.256+front.z*.245,min(.173,H-.065-eye.y),-front.z*.256-front.x*.245),wide)
+    look.lerp(V(front.x*.047,-.018+aim*.047,front.z*.047),wide)
+   }
+   if(run6.flood&&p.y>.32&&p.y<2.51){
+    // 不蓄力也能从喷淋台爬下来，在料盆和叠盘之间落脚。
+    // 提前越过夹单架，保留桌沿和下一段积水的方向。
+    const land=smooth(p.y,.32,.61)*(1-smooth(p.y,1.08,2.51))*
+     smooth(p.x,5.375,5.687)*(1-smooth(p.x,6.43,6.74))*
+     smooth(p.z,2.655,2.811)*(1-smooth(p.z,3.369,3.704))
+    offset.lerp(V(-.149,.226+.053*aim,-.038),land)
+    look.lerp(V(front.x*.028,.003+aim*.023,front.z*.047),land)
+   }
+   if(run6.flood&&p.y>1.32&&p.y<2.79){
+    // 沿黄铜圈步行离开时，从管托外侧看落差。
+    const edge=smooth(p.x,HEAD.x+.072,HEAD.x+.274)*(1-smooth(p.x,HEAD.x+.428,HEAD.x+.65))*
+     smooth(p.y,1.32,2.19)*(1-smooth(p.y,2.611,2.79))
+    offset.lerp(V(-.022,.171,-.291),edge)
+    look.lerp(V(front.x*.035,-.032,front.z*.035),edge)
+   }
+   if(inPipe(p)&&!run6.flood){
+    offset.y+=.069
+    look.x*=.731;look.z*=.731
+   }
   }
   if(mode==='side'){
    let slab=table===cart?C.cartGap:C.gap
    eye.y=clamp(.049+p.y,.094,slab-.075)
    offset.set(sideBias,slab*.49-eye.y,sideSign*C.sideRange)
+   if(!shrimpMode&&table===island){
+    // 靠近短边时绕过近侧支脚，优先保持金属整根可见。
+    offset.x=mix(offset.x,-.648,smooth(p.x,island[1]-.526,island[1]-.153))
+    offset.x=mix(offset.x,.648,1-smooth(p.x,island[0]+.153,island[0]+.526))
+   }
    look.set(0,.022,0)
    if(shrimpMode){eye.y=min(p.y+.019,slab-.026);offset.set(sideBias*.42,slab*.34-eye.y,sideSign*S.side);look.y=.014}
   }else if(mode==='grip'){
    let g=grip,F=dir(holder.yaw)
    eye.copy(g.focus)
-   offset.set(F.x*C.gripView+.075*F.z,.11,F.z*C.gripView-.075*F.x)
+   offset.set(F.x*C.gripView-.163*F.z,.052,F.z*C.gripView+.163*F.x)
    if(g.low){
     // 贴着桌沿跟拍抽手。镜头在抬臂前就离开桌底，越过台面再回正。
     let around=smooth(g.age,C.gripClose,C.gripClose+C.pullTime)*(1-smooth(g.age,C.gripClose+C.pullTime+C.liftTime,C.gripClose+C.pullTime+C.liftTime+.56))
@@ -5763,13 +6822,24 @@ function camera(dt,t){
     look.multiplyScalar(.31)
     offset.y+=min(.56,H-p.y-.5)
    }
+   if(skim){
+    offset.lerp(V(skew,.361-eye.y,approach*.998),skim)
+    look.multiplyScalar(1-skim)
+   }
+  }
+  if(!shrimpMode&&mode==='follow'&&onTable(p)){
+   const frame=(1-smooth(aim,0,.443))*(1-smooth(p.y-G.board[4],.096,.32))
+   const alert=chefs.find(j=>j.attack&&!j.attack.hit)?.attack
+   const hand=alert?1-smooth(alert.t/alert.duration,.443,.829):0
+   offset.lerp(V(-.571*front.z-.685*front.x,.374,.571*front.x-.685*front.z),frame)
+   look.lerp(V(-.029,.135+.119*hand,.134),frame)
   }
   let yaw=atan2(offset.x,offset.z),rad=hypot(offset.x,offset.z)
   // In this area the board and the narrow splash lip are below a high
   // over-the-sink shot. A zero-distance hit would snap the lens to the fish.
   if(!shrimpMode&&!cut&&onTable(p)){
    field=field.filter(q=>!lips.includes(q)&&q!==G.board)
-   if(mode==='grip')offset.y+=.118*(1-grip.rise)
+   if(mode==='grip')offset.y+=.265*(1-grip.rise)
   }
   let k=blend>0?clamp(dt*(shrimpMode?3.2:1.84)/blend):1
   const turn=diff(yaw-camYaw)*k
@@ -5788,6 +6858,7 @@ function camera(dt,t){
     clearance=mix(clearance,f,fresh?1:1-Math.exp(-dt*(f<clearance?9.5:8.5)))
     const pull=1-smooth(clearance,.13,.95)
     f=max(clearance,mode==='grip'?.83:table?.79:.73)
+    if(skim)f=mix(f,max(f,.952),skim)
     v.lerpVectors(eye,v.clone(),f)
     if(!table)v.y+=min(H-.12-v.y,.637*pull*(mode==='follow'?1:.54))
    }else v.lerpVectors(eye,v.clone(),f)
@@ -5802,27 +6873,34 @@ function camera(dt,t){
     const edge=max(0,q[0]-p.x,p.x-q[1],q[2]-p.z,p.z-q[3])
     v.y=min(v.y,gap-.038+.78*smooth(edge,.05,.36))
    }
+   if(skim&&!table)v.y=mix(v.y,.367,skim)
    // Start dipping before crossing under a counter. The eye is outside the
    // table at entry, so there is no need to snap it below the slab.
    v.y=clamp(v.y,cam.position.y-9*dt,cam.position.y+9*dt)
-   if(table&&inside(v,table,.036))v.y=min(v.y,(table===cart?C.cartGap:C.gap)-.035)
+   if(framing&&inside(v,framing,.036))v.y=min(v.y,(framing===cart?C.cartGap:C.gap)-.035)
   }
   if(dt)v.y+=(options.reduce?0:shake)*sin(t*134)*(shrimpMode?.36:1)
   if(shrimpMode)v.y=min(H-.018,v.y)
   let target=eye.clone().addScaledVector(look,min(1,f*1.37)*clamp(1-blend/ease))
+  if(skim){
+   target.x-=skew*.572*skim
+   target.y+=(.214*smooth(p.vy,-.353,.631)-.072)*skim
+  }
   if(mode==='grip'&&grip.low&&table)v.y=min(v.y,(table===cart?C.cartGap:C.gap)-.04)
   // A raised hand can be behind a stack of plates, even if the cook's
   // feet have a clear path. Clear the scenery, keep the hand and sleeve.
-  cutaway.value.set(eye.x,eye.y,eye.z,cut?(holder?2:1):shrimpMode?-2:holder?-4:onTable(p)?-1:-3)
+  cutaway.value.set(eye.x,eye.y,eye.z,cut?(holder||leaving?2:1):shrimpMode?-2:onTable(p)?0:skim>.73?-1:holder?-4:-3)
+  if(shrimpMode&&run6.flood&&(p.y>2.78&&dist(p,HEAD)>.314||
+      p.y>=island[4]&&p.y<1.32&&p.x>5.81&&p.x<6.25&&p.z<3.25&&p.z>island[2]-.02))cutaway.value.w=-1
   // 按整根支脚到视线的距离淡出，避免镜头抽近，桌脚碰撞仍在。
   postMask.value.w=0
   if(cut){
-   let q=table||holder.attack.table,dx=v.x-eye.x,dz=v.z-eye.z
+   let q=framing||holder.attack.table,dx=v.x-eye.x,dz=v.z-eye.z
    for(let x of [q[0]+.06*sx,q[1]-.06*sx])for(let z of [q[2]+.06*sz,q[3]-.06*sz]){
     let u=((x-eye.x)*dx+(z-eye.z)*dz)/max(.001,dx*dx+dz*dz)
     if(u<=0||u>1.1)continue
     let offset=hypot(x-eye.x-u*dx,z-eye.z-u*dz)
-    let fade=(1-smooth(offset,holder?.162:.068,holder?.275:.18))*(holder?1:.87)
+    let fade=leaving?1-smooth(offset,.13,.167):(1-smooth(offset,holder?.162:.068,holder?.275:.18))*(holder?1:.87)
     if(fade>postMask.value.w)postMask.value.set(x,z,q===cart?C.cartGap:C.gap,fade)
    }
   }
@@ -5834,8 +6912,8 @@ function camera(dt,t){
 }
 function ui(){
  let p=fish,a=chefs.find(j=>j.attack&&!j.attack.hit)?.attack,chase=chefs.some(j=>j.mode===2)
- info.textContent=holder?'':a?a.low?(a.t<a.follow?'师傅趴下了　·　留意手影':'手已伸入　·　跳出红圈！'):a.t<a.follow?'手影跟随　·　快躲':'落点锁定！':time<until?note:chase?'追捕中':p.stun?'扑腾失控':shrimpMode?p.heat>=S.tremor?'太烫了　·　快降温':p.env.zone(p)==='自然降温'?'':p.env.zone(p):onTable(p)?'':drainHeading(p)
- dead.hidden=!p.dead||!!holder
+ info.textContent=holder?'':a?a.low?(a.t<a.follow?'师傅趴下了　·　留意手影':'手已伸入　·　跳出红圈！'):a.t<a.follow?'手影跟随　·　快躲':'落点锁定！':time<until?note:chase?'追捕中':p.stun?'扑腾失控':shrimpMode?p.heat>=S.tremor?'太烫了　·　快降温':p.env.zone(p)==='自然降温'?'':p.env.zone(p):''
+ dead.hidden=!p.dead||!!holder||!!a||(!shrimpMode&&!!splash&&time-splash.start<1.2)
  let xy=V(p.x,p.y+(shrimpMode?.044:.125),p.z).project(cam)
  dead.style.left=(1+xy.x)*50+'%';dead.style.top=(1-xy.y)*50+'%'
  hint.hidden=!!holder;struggle.hidden=!holder
@@ -5851,11 +6929,12 @@ scene.traverse(m=>{
  if(m.isMesh&&m!==floor&&!m.material.transparent)m.layers.enable(1)
 })
 function attract(){
- Object.assign(fish,{x:3.75*sx,y:0,z:2.063*sz,yaw:-.44})
- let [j,b]=chefs
- Object.assign(j,{x:4.972*sx,z:1.913*sz,yaw:-1.26,attack:{t:C.wind*.926,x:4.11*sx,y:0,z:2.021*sz,hit:true}})
- Object.assign(b,{x:7.448*sx,z:1.379*sz,yaw:PI})
- for(let i of chefs)i.limbs.forEach(l=>l.pos=i.shoePos(l.s,i.id?0:l.s*.325))
+ Object.assign(fish,{x:1.97,y:G.board[4],z:.354,yaw:-1.85})
+ let [j,k]=chefs
+ station(j,2.15,1.086,PI)
+ station(k,6.76,2.16,-2.51)
+ focusShadow(fish)
+ j.attack={t:C.wind*.86,duration:C.wind,x:fish.x+.096,y:fish.y,z:fish.z+.12,hit:true,limit:C.catch}
 }
 attract()
 let last=performance.now(),steppedTo=last,acc=0
@@ -5877,7 +6956,7 @@ function advanceSimulation(dt){
 let kitchenPass,panPass,teaPass,wetPass,panReflection
 function prepareKitchen(){
  if(kitchenPass!==renderer.info){
-  for(const m of [arc,landing,drops[0]])renderer.compile(m,cam,scene)
+  for(const m of [arc,landing,drops[0],tailSpray.spray,bassFish.mesh])renderer.compile(m,cam,scene)
   kitchenPass=renderer.info
  }
  if(shrimpMode&&panPass!==renderer.info){
@@ -5888,10 +6967,11 @@ function prepareKitchen(){
  if(C.reflection&&(wetPass!==renderer.info||shrimpMode&&panReflection!==renderer.info)){
   reflected.layers.set(1)
   renderer.setRenderTarget(waterRT)
-  renderer.compile(drops[0],reflected,scene)
+  for(const m of [drops[0],tailSpray.spray,bassFish.mesh])renderer.compile(m,reflected,scene)
   wetPass=renderer.info
   if(shrimpMode){
    renderer.compile(stage6.root,reflected,scene)
+   renderer.compile(prawn.mesh,reflected,scene)
    panReflection=renderer.info
   }
   renderer.setRenderTarget(null)
@@ -5921,31 +7001,29 @@ function frame(now){
   stage.view.reflect?.(renderer,camera,options.quality,state==='menu')
   stageHUD();updatePrompts()
   renderer.render(room,camera)
+  if(state==='play')album.frame(renderer.domElement,selected,time)
   if(selected===2&&teaPass!==renderer.info){
    renderer.compile(room,camera);teaPass=renderer.info
   }
   requestAnimationFrame(frame);return
  }
  if(!holder)fish.pose(t,false)
+ if(pranks)trays.draw(t,fish,options.reduce)
  if(shrimpMode&&run6.phase==='wok'&&run6.flip)fish.mesh.animate(t,fish.heat,max(fish.load,0),true,false)
  if(shrimpMode)panRack.animate(t)
  stage6.update(t)
  for(let puff of steamPuffs)puff.visible=!shrimpMode||!run6.flood
- if(state==='menu'&&!shrimpMode){
-  fish.mesh.pose(t,0,.065,1,1.09+.036*sin(t*3))
-  fish.mesh.position.y=-.016+.003*sin(t*3)
- }
- for(let j of chefs)j.draw()
  preview()
- if(state==='menu'&&chefs[0].attack){
-  let j=chefs[0];mark(j.shadow,j.attack,.024,.163);j.shadow.material.opacity=.71
-  shade.visible=true;shade.material.opacity=.62
- }
+ if(state==='menu')posePortrait(shrimpMode,fish,chefs[0],shade,mark,furnishings,t,options.reduce)
+ for(let j of chefs)j.draw()
  camera(state==='pause'?0:dt,t);ui();stageHUD();updatePrompts()
  accents(t);reflectFloor(t)
- renderer.render(scene,cam);prepareKitchen();requestAnimationFrame(frame)
+ renderer.render(scene,cam)
+ if(state==='play')album.frame(renderer.domElement,selected,time)
+ prepareKitchen();requestAnimationFrame(frame)
 }
 grade();printBoard()
+if(previewOrder!==null){changeCourse(previewOrder);offerSupper()}
 // Open the output device during native loading. Hold audio suspended until
 // user input. On the web, create AudioContext only inside a user gesture.
 if(desk){
